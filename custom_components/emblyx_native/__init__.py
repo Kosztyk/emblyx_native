@@ -3,6 +3,7 @@
 import logging
 
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import LocalClient, RainMakerClient
@@ -24,6 +25,8 @@ from .const import (
 )
 from .coordinator import EmblyxCoordinator
 from .frontend import async_register_frontend, async_unregister_frontend
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 _LOGGER = logging.getLogger(__name__)
 
