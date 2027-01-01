@@ -30,13 +30,13 @@ You need a working, paired Emblyx Smart Intercom and Home Assistant. Set up and 
 
 ### Upgrade an existing Native installation
 
-Back up Home Assistant first. Update through HACS or replace the entire component folder manually, with the old copy stored outside `custom_components`. **Keep your existing integration entry.** Restart Core and refresh the browser or reopen the app. A working b8 setup keeps its serial, broker, port, logins, profile and entity IDs. Wait for the intercom to reconnect. Use **Connect** on the intercom if necessary.
+Back up Home Assistant first. Update through HACS or replace the entire component folder manually, with the old copy stored outside `custom_components`. **Keep your existing integration entry.** Restart Core and refresh the browser or reopen the app. An existing 0.2.0 or b8 setup keeps its serial, broker, port, logins, profile and entity IDs. Wait for the intercom to reconnect. Use **Connect** on the intercom if necessary.
 
 If you also have the manufacturer's entries under **MQTT**, they have separate entity IDs. Move any dashboard cards or automations that use those IDs to the corresponding Native entities before disabling the older device. Other devices may still need Mosquitto.
 
 ## Choose your connections
 
-**Start with RainMaker if you might want cloud backup.** In 0.2.0 the cloud account is linked during initial setup only. You can add MQTT or local web access to that same entry later. Create just one Native entry per physical intercom.
+**Start with RainMaker if you might want cloud backup.** The cloud account is linked during initial setup only. You can add MQTT or local web access to that same entry later. Create just one Native entry per physical intercom.
 
 | Desired setup | Choose when adding Emblyx Native | Next step |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ Connect the intercom to the external broker **before** starting discovery. Nativ
 
 ### RainMaker cloud with optional local access
 
-Choose this starting option if you want RainMaker now or as a future backup. Version 0.2.0 can add MQTT and local access to a RainMaker entry. Entries created through MQTT or the web dashboard have no option to add a RainMaker account later.
+Choose this starting option if you want RainMaker now or as a future backup. You can add MQTT and local access to a RainMaker entry. Entries created through MQTT or the web dashboard have no option to add a RainMaker account later.
 
 | Field | What to enter |
 | --- | --- |
@@ -184,7 +184,7 @@ To change only the polling profile, leave both **Change** boxes unchecked. Savin
 
 Native prefers **MQTT → RainMaker → local HTTP or HTTPS**. Disabled or unconfigured connections are skipped. A single connection works by itself, with only the features that connection provides.
 
-1. **MQTT** pushes updates as they happen. Native checks the broker connection, device availability and freshness separately. A disconnect or offline report releases MQTT priority immediately. A connected intercom without a complete live state for 12 minutes also loses priority. Heartbeats, retained messages and ring events cannot refresh old battery data.
+1. **MQTT** pushes updates as they happen. Native checks the broker connection, device availability and freshness separately. A disconnect or offline report releases MQTT priority immediately. An active intercom needs a complete report at least every 12 minutes. An idle intercom can report less often, as described below.
 2. **RainMaker** gets an immediate check when MQTT drops and normally polls every 15 seconds while acting as the backup. Cloud-only setups use this interval too. A failed, expired, offline or timed-out reading lets the local backup take over. Each complete cloud read has a 15-second timeout.
 3. **Local API** checks the battery automatically if neither higher-priority connection works. The first automatic fallback allows a brief interruption of five seconds, up to 20 seconds at startup, and lets an in-progress cloud check finish. This also applies when local access is the only connection. A recent successful local check counts toward the interval. Automatic checks reuse IP readings for up to an hour. **Test local API** explicitly requests both readings.
 
@@ -199,6 +199,16 @@ Recovery restores the normal schedule. When MQTT returns, Native waits for valid
 **For the fewest routine requests with backup enabled**, use Eco and turn on **Pause cloud checks while MQTT is connected**. This stops scheduled RainMaker polling during healthy MQTT in every profile. An initial cloud read loads capabilities, and requests in progress can finish. Balanced and Performance also check the web API at startup. Check the three communications counters once connected. With Eco and cloud checks paused, MQTT messages can increase while both request totals hold steady. These counters measure traffic. Actual battery life also depends on firmware, signal, calls and the intercom's power settings.
 
 Repeated failed backup reads gradually slow down. RainMaker waits 15, 30, 60, 120, 240 and then 300 seconds. Local backup doubles its interval up to 30 minutes. Successful checks reset the delay. Automatic checks respect Home Assistant polling preferences and local access permission.
+
+### When the intercom is asleep
+
+An intercom in standby may send a short online message about every ten minutes and send full readings much less often. Native starts with a 12-minute timeout. After two measured intervals it allows 25% extra time over the median of up to five recent intervals, within a 12–20 minute range. This happens automatically. See **Direct MQTT status** for the measured interval, current timeout, and last full reading.
+
+Only a complete live standby report with charging, ring and door signals all off can start this policy. Only live online messages from the same intercom can extend it. A heartbeat never changes the reported battery value or the time of the last full reading. Saved messages, doorbell events and network keepalives cannot extend it. An expired or disconnected session needs a new full reading to restore MQTT priority.
+
+After **one hour** without a full reading, Native switches to a backup even if the intercom is still sending heartbeats. If RainMaker also confirms quiet standby, cloud checks use the profile's slower rate (Eco every 5 minutes, Balanced every minute, Performance every 15 seconds). Missed heartbeats or a disconnect trigger an immediate check and restore normal fallback polling. If there is no backup, live readings can become unavailable until a new full report arrives.
+
+During a change of connection, Home Assistant keeps shared readings on screen for up to three seconds while waiting for the first cloud response. The battery display can wait up to eight seconds for the first automatic local check. Connection indicators and routing react immediately. These short waits never grant permission to send a command.
 
 ### What happens when you press a button
 
@@ -252,11 +262,13 @@ Local-only setups can send **Operation mode** and **Alert level** changes. Readi
 | Preferred unlock route | The first available route for an unlock request. Expand its attributes to see **Active communication**, **Connection health**, **Last complete device update**, **Cloud backup**, **Local HTTP backup**, **Last fallback reason**, **Last command result** and **Staircase light availability**. The update time tracks full MQTT or Cloud readings. The last fallback reason remains visible after recovery. |
 | Built-in MQTT broker | The listener is running. Check `device_authenticated` and `unlock_subscribed` to see whether the intercom has signed in and subscribed to unlock commands. Only present with the built-in broker. |
 | Direct MQTT status | **Listening for intercom** means the built-in broker is waiting. **Connected directly** means the device is online and its data is current. Only the built-in broker can verify the intercom's command subscriptions. With the built-in broker, check the last rejection or disconnect reason if pairing fails. |
-| MQTT connectivity | Shows the connection to the online intercom. Check **MQTT readings current** and **MQTT ready for commands** separately. A connection can stay open after the last complete reading expires at 12 minutes. |
+| MQTT connectivity | Shows the connection to the online intercom. Check **MQTT readings current** and **MQTT ready for commands** separately. A connection can remain open after the reading expires. Check **Direct MQTT status** for the timeout and standby behavior. |
 | Cloud connectivity | RainMaker's report of the intercom's connection. While checks are paused, this shows the last known status. Check **Last successful cloud check** for its age. |
 | Local API status, Local API connectivity | **On demand** means scheduled checks are idle. Connectivity can be **Unknown** until the next test. **Local checks** shows when automatic HTTP backup is active. |
 | Local battery level, Local battery voltage | HTTP-only readings. They may be unavailable until a local check succeeds. Use the main battery sensors for normal monitoring. |
 | MQTT messages received, RainMaker requests, Local HTTP requests | Each configured connection has its own counter and **Counting since** timestamp. MQTT counts incoming publications, including retained messages. Cloud and Local count request attempts, including retries. Totals restart when the integration reloads or Home Assistant restarts. |
+
+**Last known values.** Firmware version, Intercom configuration, Door unlock configuration and ChatBot platform keep their last verified readings during fallback. Look for `last_known`, `stale` and `source` on these read-only sensors. The values stay in memory until the integration reloads or Home Assistant restarts. A cached value cannot enable a setting, unlock a door or trigger an event.
 
 **Hidden entities.** Native hides five read-only sensors while equivalent controls are usable and visible — **ChatBot platform**, **Intercom configuration**, **Door unlock configuration**, **Restore backup status** and **Reset options status**. Idle local checks also hide the HTTP-only battery and connectivity diagnostics, and the IP sensor when it has no address. Existing entity IDs remain available to automations. To show a hidden sensor, go to **Settings → Devices & services → Entities**, include hidden entities in the filter and enable visibility in its settings.
 
@@ -271,6 +283,7 @@ Local-only setups can send **Operation mode** and **Alert level** changes. Readi
 | Login or TLS error | Use the correct broker account and port. For external TLS, check the certificate name and trust chain. |
 | No intercom during external discovery | Check broker permissions and reconnect the intercom during the scan. Native waits for a valid state or metadata announcement. |
 | Waiting for a live message or subscription | A stored announcement alone cannot confirm a live intercom. Check the serial and the device's connection. On the built-in broker check **Direct MQTT status** for authentication and subscription details. |
+| MQTT readings have expired | Check the time of the last complete MQTT reading and the interval between messages. A new complete reading restores normal operation when the command channel is ready. |
 | Cloud is connected but paused | The sensor shows the last known successful connection. Check its timestamp. This is expected with cloud pause enabled and fresh MQTT. |
 | Local API on demand or hidden HTTP sensors unavailable | Use the main battery sensors. To verify the web address and login once, wake the intercom and press **Test local API**. This performs reads only. |
 | Staircase light unavailable | Read **Staircase light availability**. The device may report the control offline, or the built-in broker may be waiting for a subscription. Check that the intercom system supports this function. |

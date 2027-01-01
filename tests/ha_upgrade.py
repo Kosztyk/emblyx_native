@@ -1,6 +1,6 @@
-"""Install the b9, b1, b2, b3, b4, b5, b6, b7 or b8 archive in a temporary HA, then restart it with this build.
+"""Install the 0.1.0b9, 0.2.0 beta or 0.2.0 archive in a temporary HA, then restart it with this build.
 
-Pass the path to a trusted b9, b1, b2, b3, b4, b5, b6, b7 or b8 install ZIP as the only argument.
+Pass the path to a trusted 0.1.0b9, 0.2.0 beta or 0.2.0 install ZIP as the only argument.
 All credentials, nodes, HTTP endpoints and registered entity names are synthetic.
 """
 
@@ -144,6 +144,7 @@ async def boot(directory, stage):
                     "0.2.0b6",
                     "0.2.0b7",
                     "0.2.0b8",
+                    "0.2.0",
                 )
                 for domain, key, suffix in (
                     ("button", "unlock", "unlock_door"),
@@ -174,6 +175,7 @@ async def boot(directory, stage):
                         "0.2.0b6": 31,
                         "0.2.0b7": 31,
                         "0.2.0b8": 31,
+                        "0.2.0": 31,
                     }[const.VERSION]
                 ), list(rows)
                 store.write_text(json.dumps(rows))

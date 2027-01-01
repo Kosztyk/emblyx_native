@@ -1,11 +1,29 @@
 """Shared Home Assistant entity identity."""
 
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .model import as_dict
 from .visibility import apply_visibility, track_visibility
+
+# Keep the last published value while the first cloud read is in flight.
+# MQTT health, events and MQTT-only commands must update immediately.
+_SHARED_READINGS = frozenset(
+    {
+        "battery_level",
+        "battery_voltage",
+        "connectivity",
+        "ring_status",
+        "door_signal",
+        "status",
+        "uptime",
+        "dashboard",
+        "reset_options",
+        "restore_backup",
+    }
+)
 
 
 class EmblyxEntity(CoordinatorEntity):
@@ -39,6 +57,21 @@ class EmblyxEntity(CoordinatorEntity):
         await super().async_added_to_hass()
         apply_visibility(self.hass, self.coordinator, self._key)
         track_visibility(self)
+
+    @callback
+    def _handle_coordinator_update(self):
+        if self.coordinator.handoff_pending:
+            if self._key in _SHARED_READINGS and not self.available:
+                return
+            if self._key in ("operation", "alert") and not self.coordinator.live_node:
+                return
+        if (
+            self._key in ("battery_level", "battery_voltage")
+            and self.coordinator.battery_handoff_pending
+            and not self.available
+        ):
+            return
+        super()._handle_coordinator_update()
 
     @property
     def node(self):

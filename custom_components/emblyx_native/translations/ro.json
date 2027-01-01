@@ -186,7 +186,7 @@
         "data_description": {
           "MQTT connection": "Alege „Integrat” pentru a conecta interfonul direct la Home Assistant, „Extern” pentru un server separat sau „Oprit” pentru a folosi doar celelalte conexiuni.",
           "Battery and updates": "În Eco, verificările HTTP se fac la cerere cât timp funcționează MQTT sau cloud. Dacă ambele lipsesc, încep verificările HTTP automate permise. După eșecuri repetate, intervalul crește până la restabilirea conexiunii.",
-          "Use RainMaker cloud as a backup": "RainMaker preia comunicarea când MQTT se deconectează sau nu trimite o citire completă timp de 12 minute. Verificările încep la 15 secunde și pot ajunge la 5 minute între încercări. Dezactivarea păstrează datele de conectare.",
+          "Use RainMaker cloud as a backup": "RainMaker preia comunicarea dacă MQTT se deconectează sau datele expiră. În repaus, mesajele regulate permit intervale mai lungi între citirile complete, de până la o oră. Dezactivarea păstrează datele de conectare.",
           "Intercom serial number (MQTT)": "Pentru serverul integrat, introdu cele 12 caractere din seria Emblyx (0–9 și A–F). Lasă necompletat dacă nu folosești MQTT.",
           "Change settings for the current MQTT connection": "Bifează doar pentru a modifica serverul actual sau datele de conectare. Dacă alegi alt tip de server, setările se deschid automat.",
           "Change the local web connection": "Configurează accesul local pentru a permite verificările HTTP de rezervă. Lasă nebifat pentru a păstra setările actuale.",
@@ -331,10 +331,40 @@
         "name": "Stare sistem"
       },
       "intercom": {
-        "name": "Configurare interfon"
+        "name": "Configurare interfon",
+        "state_attributes": {
+          "source": {
+            "name": "Sursă",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Se afișează ultima valoare cunoscută"
+          },
+          "stale": {
+            "name": "Se așteaptă o citire nouă"
+          }
+        }
       },
       "unlock_status": {
-        "name": "Configurare deblocare"
+        "name": "Configurare deblocare",
+        "state_attributes": {
+          "source": {
+            "name": "Sursă",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Se afișează ultima valoare cunoscută"
+          },
+          "stale": {
+            "name": "Se așteaptă o citire nouă"
+          }
+        }
       },
       "local_ip": {
         "name": "Adresă IP locală",
@@ -359,13 +389,43 @@
         "name": "Link dashboard"
       },
       "firmware": {
-        "name": "Versiune firmware"
+        "name": "Versiune firmware",
+        "state_attributes": {
+          "source": {
+            "name": "Sursă",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Se afișează ultima valoare cunoscută"
+          },
+          "stale": {
+            "name": "Se așteaptă o citire nouă"
+          }
+        }
       },
       "uptime": {
         "name": "Timp de funcționare"
       },
       "chatbot": {
-        "name": "Platformă ChatBot"
+        "name": "Platformă ChatBot",
+        "state_attributes": {
+          "source": {
+            "name": "Sursă",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Se afișează ultima valoare cunoscută"
+          },
+          "stale": {
+            "name": "Se așteaptă o citire nouă"
+          }
+        }
       },
       "restore_backup": {
         "name": "Stare restaurare backup"
@@ -469,7 +529,7 @@
               "bind_failed": "Ascultare indisponibilă · verifică adresa LAN",
               "device_ip_rejected": "Adresa interfonului a fost respinsă",
               "awaiting_subscription": "Se așteaptă abonarea la comenzi",
-              "stale": "Nicio actualizare MQTT completă de 12 minute"
+              "stale": "Datele MQTT au expirat"
             }
           },
           "active_communication": {
@@ -643,7 +703,7 @@
           "bind_failed": "Ascultare indisponibilă · verifică adresa LAN",
           "device_ip_rejected": "Adresa interfonului a fost respinsă",
           "awaiting_subscription": "Se așteaptă abonarea la comenzi",
-          "stale": "Nicio actualizare MQTT completă de 12 minute"
+          "stale": "Datele MQTT au expirat"
         },
         "state_attributes": {
           "connection_attempts": {
@@ -716,7 +776,7 @@
             "name": "Ultima deconectare"
           },
           "silence_timeout_seconds": {
-            "name": "Citirea completă expiră după (secunde)"
+            "name": "Timp permis între mesaje MQTT (secunde)"
           },
           "telemetry_stale": {
             "name": "Date MQTT învechite"
@@ -732,6 +792,15 @@
           },
           "last_live_message": {
             "name": "Ultimul mesaj MQTT în timp real"
+          },
+          "standby_responsive": {
+            "name": "Interfonul răspunde în repaus"
+          },
+          "heartbeat_interval_seconds": {
+            "name": "Interval obișnuit între mesaje în repaus (secunde)"
+          },
+          "max_snapshot_age_seconds": {
+            "name": "Vechimea maximă a unei citiri complete (secunde)"
           }
         }
       },
@@ -821,7 +890,7 @@
               "bind_failed": "Ascultare indisponibilă · verifică adresa LAN",
               "device_ip_rejected": "Adresa interfonului a fost respinsă",
               "awaiting_subscription": "Se așteaptă abonarea la comenzi",
-              "stale": "Nicio actualizare MQTT completă de 12 minute"
+              "stale": "Datele MQTT au expirat"
             }
           }
         }

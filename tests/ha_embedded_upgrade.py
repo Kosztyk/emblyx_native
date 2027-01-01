@@ -1,6 +1,6 @@
-"""Upgrade an actual b5, b6, b7 or b8 registry with all entities to the current release. Only a loopback intercom.
+"""Upgrade an actual 0.2.0b5–b8 or 0.2.0 registry with all entities to the current release. Only a loopback intercom.
 
-Pass the b5, b6, b7 or b8 installation ZIP. Each phase boots a different Python process
+Pass the 0.2.0b5–b8 or 0.2.0 installation ZIP. Each phase boots a different Python process
 against the same temporary Home Assistant configuration and entity registry.
 """
 
@@ -38,7 +38,7 @@ async def boot(directory, old):
         from custom_components.emblyx_native.embedded_settings import encode_password
 
         assert const.VERSION in (
-            ("0.2.0b5", "0.2.0b6", "0.2.0b7", "0.2.0b8") if old else ("0.2.0",)
+            ("0.2.0b5", "0.2.0b6", "0.2.0b7", "0.2.0b8", "0.2.0") if old else ("0.2.1",)
         )
         reg = er.async_get(hass)
         saved = directory / "before.json"

@@ -18,6 +18,10 @@ from .entity import EmblyxEntity, discover_entities
 from .intercom_ip import current_intercom_ip
 from .traffic import counters
 
+# Retain only descriptive values. Live status, IP addresses, backup selections
+# and action targets must never be reconstructed from a previous session.
+_CONFIGURATION = frozenset({"firmware", "intercom", "unlock_status", "chatbot"})
+
 
 def _track_elapsed_minutes(entity):
     """Redraw elapsed times locally without asking the coordinator to refresh."""
@@ -233,27 +237,70 @@ class Route(EmblyxEntity, SensorEntity):
         return {key: value for key, value in attrs.items() if value is not None}
 
 
+def _live_status(coordinator, role):
+    """Read only verified MQTT telemetry or a current online cloud node."""
+    mqtt_val = coordinator.mqtt_value(role)
+    if isinstance(mqtt_val, str) and mqtt_val.strip():
+        return "mqtt", mqtt_val[:255]
+    node = coordinator.live_node
+    if node:
+        val = model.value(node, model.resolve(node, role))
+        if isinstance(val, str) and val.strip():
+            return "cloud", val[:255]
+        if type(val) in (float, int, bool):
+            return "cloud", val
+    return None
+
+
 class Status(EmblyxEntity, SensorEntity):
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _last_reading: tuple[str, str] | None = None
+
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        self._remember_configuration()
         if self._key == "uptime" and self.coordinator.mqtt:
             _track_elapsed_minutes(self)
+
+    @callback
+    def _handle_coordinator_update(self):
+        self._remember_configuration()
+        super()._handle_coordinator_update()
+
+    def _remember_configuration(self):
+        """Only this read-only entity can see the cache, until entry unload."""
+        if self._key in _CONFIGURATION and (
+            reading := _live_status(self.coordinator, self._key)
+        ):
+            source, value = reading
+            if isinstance(value, str):
+                self._last_reading = source, value
 
     @property
     def extra_state_attributes(self):
         if self._key == "uptime" and (boot := self.coordinator.mqtt_value("uptime")):
             return {"boot_time": boot}
+        if self._last_reading is not None:
+            live = _live_status(self.coordinator, self._key)
+            return {
+                "source": (live or self._last_reading)[0],
+                "last_known": live is None,
+                "stale": live is None,
+            }
         return {}
-
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     @property
     def native_value(self):
-        mqtt_val = self.coordinator.mqtt_value(self._key)
-        if self._key == "uptime" and mqtt_val:
+        reading = _live_status(self.coordinator, self._key)
+        if reading is None and self._key in _CONFIGURATION:
+            reading = self._last_reading
+        if reading is None:
+            return None
+        source, value = reading
+        if self._key == "uptime" and source == "mqtt":
             # Emblyx publishes its boot timestamp. Preserve the existing
             # Native entity's duration format between telemetry reports.
-            boot = datetime.fromisoformat(mqtt_val)
+            boot = datetime.fromisoformat(value)
             minutes = max(0, int((datetime.now(UTC) - boot).total_seconds() // 60))
             days, remainder = divmod(minutes, 1440)
             hours, minutes = divmod(remainder, 60)
@@ -262,23 +309,13 @@ class Status(EmblyxEntity, SensorEntity):
                 for v, unit in ((days, "day"), (hours, "hour"), (minutes, "minute"))
                 if v or unit == "minute"
             )
-        if isinstance(mqtt_val, str):
-            return mqtt_val[:255]
-        node = self.coordinator.live_node
-        if not node:
-            return None
-        val = model.value(node, model.resolve(node, self._key))
-        return (
-            val[:255]
-            if isinstance(val, str)
-            else val
-            if type(val) in (float, int, bool)
-            else None
-        )
+        return value
 
     @property
     def available(self):
-        return super().available and self.native_value is not None
+        return self._last_reading is not None or (
+            super().available and self.native_value is not None
+        )
 
 
 class LocalInfo(EmblyxEntity, SensorEntity):

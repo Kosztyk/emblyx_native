@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 · 2027-01-01
+
+- Learn the interval between live MQTT standby messages. Allow normal sleep without changing the last full reading timestamp or sending extra requests.
+- Limit standby readings to one hour. If MQTT stays responsive and RainMaker confirms standby, use the profile’s slower cloud schedule. Resume faster checks on loss of contact.
+- Keep the last known firmware version, intercom configuration, door unlock configuration and ChatBot platform visible as read-only values. Show when the value comes from memory.
+- Avoid brief unavailable states during a successful switch to RainMaker or the first local battery check. Command deadlines, unlock protection and live event handling remain independent of displayed readings.
+- Add English and Romanian status labels. Existing settings and entity IDs carry over from 0.2.0.
+
 ## 0.2.0 · 2027-01-01
 
 First stable release of Emblyx Native. Start with one connection or combine direct MQTT, ESP RainMaker and the local web API in one device.

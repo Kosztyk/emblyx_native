@@ -186,7 +186,7 @@
         "data_description": {
           "MQTT connection": "Choose Built-in to connect directly to Home Assistant. External uses a separate server. Off keeps only your other connections.",
           "Battery and updates": "[%key:component::emblyx_native::config::step::embedded::data_description::Battery and updates%]",
-          "Use RainMaker cloud as a backup": "RainMaker takes over if MQTT disconnects or sends no complete reading for 12 minutes. Checks start at 15 seconds and slow to at most 5 minutes between retries. Turning this off keeps your saved login.",
+          "Use RainMaker cloud as a backup": "RainMaker takes over if MQTT disconnects or readings expire. In standby, regular messages allow longer gaps between full readings, up to one hour. Turning this off keeps your saved login.",
           "Intercom serial number (MQTT)": "For the built-in server, enter the 12 characters of the Emblyx serial number (0–9 and A–F). Leave blank if you do not use MQTT.",
           "Change settings for the current MQTT connection": "Only check this to edit your current server or login. Switching servers opens the right settings automatically.",
           "Change the local web connection": "Set up local access to allow HTTP backup checks. Leave unchecked to keep your current settings.",
@@ -331,10 +331,40 @@
         "name": "System status"
       },
       "intercom": {
-        "name": "Intercom configuration"
+        "name": "Intercom configuration",
+        "state_attributes": {
+          "source": {
+            "name": "Reported by",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Showing last known value"
+          },
+          "stale": {
+            "name": "Awaiting a new reading"
+          }
+        }
       },
       "unlock_status": {
-        "name": "Door unlock configuration"
+        "name": "Door unlock configuration",
+        "state_attributes": {
+          "source": {
+            "name": "Reported by",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Showing last known value"
+          },
+          "stale": {
+            "name": "Awaiting a new reading"
+          }
+        }
       },
       "local_ip": {
         "name": "Local IP address",
@@ -359,13 +389,43 @@
         "name": "Dashboard link"
       },
       "firmware": {
-        "name": "Firmware version"
+        "name": "Firmware version",
+        "state_attributes": {
+          "source": {
+            "name": "Reported by",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Showing last known value"
+          },
+          "stale": {
+            "name": "Awaiting a new reading"
+          }
+        }
       },
       "uptime": {
         "name": "System uptime"
       },
       "chatbot": {
-        "name": "ChatBot platform"
+        "name": "ChatBot platform",
+        "state_attributes": {
+          "source": {
+            "name": "Reported by",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker"
+            }
+          },
+          "last_known": {
+            "name": "Showing last known value"
+          },
+          "stale": {
+            "name": "Awaiting a new reading"
+          }
+        }
       },
       "restore_backup": {
         "name": "Restore backup status"
@@ -469,7 +529,7 @@
               "bind_failed": "Listener unavailable · check LAN address",
               "device_ip_rejected": "Intercom address rejected",
               "awaiting_subscription": "Waiting for command subscription",
-              "stale": "No complete MQTT update for 12 minutes"
+              "stale": "MQTT readings have expired"
             }
           },
           "active_communication": {
@@ -643,7 +703,7 @@
           "bind_failed": "Listener unavailable · check LAN address",
           "device_ip_rejected": "Intercom address rejected",
           "awaiting_subscription": "Waiting for command subscription",
-          "stale": "No complete MQTT update for 12 minutes"
+          "stale": "MQTT readings have expired"
         },
         "state_attributes": {
           "connection_attempts": {
@@ -716,7 +776,7 @@
             "name": "Last disconnect"
           },
           "silence_timeout_seconds": {
-            "name": "Full reading expires after (seconds)"
+            "name": "Time allowed between MQTT reports (seconds)"
           },
           "telemetry_stale": {
             "name": "MQTT data out of date"
@@ -732,6 +792,15 @@
           },
           "last_live_message": {
             "name": "Last live MQTT message"
+          },
+          "standby_responsive": {
+            "name": "Intercom responding in standby"
+          },
+          "heartbeat_interval_seconds": {
+            "name": "Typical standby message interval (seconds)"
+          },
+          "max_snapshot_age_seconds": {
+            "name": "Maximum age of a full reading (seconds)"
           }
         }
       },
@@ -821,7 +890,7 @@
               "bind_failed": "Listener unavailable · check LAN address",
               "device_ip_rejected": "Intercom address rejected",
               "awaiting_subscription": "Waiting for command subscription",
-              "stale": "No complete MQTT update for 12 minutes"
+              "stale": "MQTT readings have expired"
             }
           }
         }

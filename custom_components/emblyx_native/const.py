@@ -1,7 +1,7 @@
 """Constants for Emblyx Native."""
 
 DOMAIN = "emblyx_native"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 MAX_ACTION_AGE = 10.0
 LOCAL_ENDPOINT_NOT_FOUND = "Local API endpoint not found (HTTP 404)"
 ATTR_EMBLYX_ACTION = "emblyx_native_action"

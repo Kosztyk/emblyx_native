@@ -1,5 +1,5 @@
 /**
- * Emblyx Native 0.2.0 — icon buttons on the standard HA Devices page.
+ * Emblyx Native 0.2.1 — icon buttons on the standard HA Devices page.
  *
  * Enhance the EXISTING ha-button; never replace its click handler or send an
  * action here. The original component owns availability, focus, confirmation
@@ -13,7 +13,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "0.2.0";
+  const VERSION = "0.2.1";
   const KEY = Symbol.for("emblyx_native.device_buttons");
   const previous = globalThis[KEY];
   if (previous?.version === VERSION) return;

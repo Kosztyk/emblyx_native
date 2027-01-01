@@ -56,6 +56,9 @@ async def exercise(hass):
         patch.object(api.LocalClient, "call", side_effect=local),
         patch.object(api.RainMakerClient, "node", side_effect=cloud),
         patch.object(api.RainMakerClient, "set_param") as send,
+        # HA rounds to the second before staggering its ordinary poll. Keep
+        # that poll at least 0.5 s away so the 0.15 s fallback runs first.
+        patch("homeassistant.helpers.update_coordinator.randint", return_value=500_000),
         patch.object(coordinator, "_FALLBACK_STARTUP", 0.15),
         patch.object(coordinator, "_FALLBACK_DELAY", 0.1),
         patch.dict(coordinator.PROFILE_INTERVALS, {"performance": (15, 15, 1)}),

@@ -49,7 +49,10 @@ def _health(c, active):
     if active == "none":
         return (
             "checking"
-            if c._cloud_reading or not c._probe_finished.is_set()
+            if c.handoff_pending
+            or c.battery_handoff_pending
+            or c._cloud_reading
+            or not c._probe_finished.is_set()
             else "unavailable"
         )
     if active == "mqtt":

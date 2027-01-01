@@ -35,6 +35,7 @@ from .const import (
     MQTT_SETTINGS,
     PROFILE_INTERVALS,
 )
+from .standby import is_standby
 
 
 class _CloudOffline(ApiError):
@@ -53,6 +54,7 @@ _FALLBACK_STARTUP = 20
 _FALLBACK_DELAY = 5
 _FALLBACK_INTERVALS = {"eco": 300, "balanced": 120, "performance": 60}
 _CLOUD_TIMEOUT = 15
+_HANDOFF_SECONDS = 3
 _IP_REFRESH = 3600
 _CLOUD_RETRY_CAP = 300
 _HTTP_RETRY_CAP = 1800
@@ -152,6 +154,9 @@ class EmblyxCoordinator:
         self._last_lan_check = -float("inf")
         self._cloud_expiry: asyncio.TimerHandle | None = None
         self._cloud_interval = interval
+        self._quiet_backup = False
+        self._handoff_timer: asyncio.TimerHandle | None = None
+        self._battery_handoff: asyncio.TimerHandle | None = None
         self._pause_cloud = options.get(CONF_PAUSE_CLOUD) is True
         self._cloud_paused = False
         self._cloud_attempted = False
@@ -498,27 +503,103 @@ class EmblyxCoordinator:
             return "mqtt_subscription"
         return "mqtt_disconnected"
 
+    @property
+    def handoff_pending(self):
+        """Only defer display updates, never route commands using old data."""
+        return self._handoff_timer is not None
+
+    def _finish_handoff(self):
+        if self._handoff_timer is not None:
+            self._handoff_timer.cancel()
+            self._handoff_timer = None
+
+    def _handoff_expired(self):
+        self._handoff_timer = None
+        self._notify_entities()
+
+    @property
+    def battery_handoff_pending(self):
+        return self._battery_handoff is not None
+
+    def _finish_battery_handoff(self):
+        if self._battery_handoff is not None:
+            self._battery_handoff.cancel()
+            self._battery_handoff = None
+
+    def _battery_handoff_expired(self):
+        self._battery_handoff = None
+        self._notify_entities()
+
+    def _bridge_battery_gap(self, previous, cloud_current):
+        """Bridge a lost primary reading to the first automatic HTTP check."""
+        if (
+            self._closed
+            or cloud_current
+            or self.mqtt_state_fresh
+            or self.data.local_ok is not None
+            or not self._auto_http_allowed
+        ):
+            self._finish_battery_handoff()
+        elif (
+            self._started
+            and not self._http_fallback
+            # A manual local check expiring is not a switch between routes.
+            and previous.local_ok is None
+            and (self.cloud or self.mqtt)
+            and not self.battery_handoff_pending
+            and (previous.level is not None or previous.voltage is not None)
+        ):
+            self._battery_handoff = self.hass.loop.call_later(
+                _FALLBACK_DELAY + _HANDOFF_SECONDS, self._battery_handoff_expired
+            )
+
     def _adapt_cloud(self):
         """Schedule one immediate takeover, regardless of the previous profile."""
         ready = self.mqtt_ready
-        lost = self._mqtt_was_ready and not ready
+        # A standby link can outlast the maximum age of a full reading.
+        # Lose the slower backup rate immediately if its heartbeats stop.
+        lost = not ready and (
+            self._mqtt_was_ready
+            or (
+                self._quiet_backup
+                and not getattr(self.mqtt, "standby_responsive", False)
+            )
+        )
         self._mqtt_was_ready = ready
         if lost:
             self.last_fallback_reason = self._mqtt_reason()
         if not self._cloud_poll:
             return
-        previous = self._cloud_interval
-        if ready or lost:
-            self._cloud_failures = 0
         if lost:
             self._fresh_for = max(30, PROFILE_INTERVALS[self.profile][1] + 15)
+        if ready:
+            self._finish_handoff()
+        elif (
+            lost
+            and self._started
+            and self._polling_allowed
+            and not self.cloud_auth_failed
+            and not self._cloud_is_current(self.node)
+            and not self.handoff_pending
+        ):
+            self._handoff_timer = self.hass.loop.call_later(
+                _HANDOFF_SECONDS, self._handoff_expired
+            )
+        previous = self._cloud_interval
         if ready or lost:
+            self._quiet_backup = False
+            self._cloud_failures = 0
             self._cloud_interval = (
                 self._cloud_idle
                 if ready and not self._pause_cloud
                 else PROFILE_INTERVALS[self.profile][1]
             )
         if self._pause_cloud:
+            if lost and not self._cloud_paused and self._polling_allowed:
+                self._cloud_poll.update_interval = timedelta(
+                    seconds=self._cloud_interval
+                )
+                self._request_cloud_recovery()
             self._set_cloud_paused(ready and self._polling_allowed)
             return
         if not self._polling_allowed:
@@ -679,6 +760,8 @@ class EmblyxCoordinator:
 
     def _close(self):
         self._closed = True
+        self._finish_handoff()
+        self._finish_battery_handoff()
         self._stop_fallback()
         self._cancel_cloud_expiry()
         if self.mqtt:
@@ -890,6 +973,7 @@ class EmblyxCoordinator:
             level_stale=level_stale,
             voltage_stale=voltage_stale,
         )
+        self._bridge_battery_gap(previous, current)
         self._update_fallback(current)
         # Always track cloud baselines. Ignore the first sample, recovery
         # while high, and cloud echoes while MQTT owns live event delivery.
@@ -940,16 +1024,24 @@ class EmblyxCoordinator:
             or (not self.lan_interval and self.data.local_ok is None)
         )
 
-    def _after_cloud_read(self, problem):
+    def _after_cloud_read(self, problem, *, standby=False):
         """Use bounded backoff only on an unavailable device or failed service."""
+        self._finish_handoff()
         self._cloud_problem = problem
         if problem and not self.mqtt_ready:
             self._cloud_failures += 1
         else:
             self._cloud_failures = 0
+        self._quiet_backup = bool(
+            not problem
+            and standby
+            and not self.mqtt_ready
+            and self.mqtt_status == "stale"
+            and getattr(self.mqtt, "standby_responsive", False)
+        )
         base = (
             self._cloud_idle
-            if self.mqtt_ready and not self._cloud_paused
+            if self._quiet_backup or (self.mqtt_ready and not self._cloud_paused)
             else PROFILE_INTERVALS[self.profile][1]
         )
         self._cloud_interval = _retry_delay(
@@ -1008,7 +1100,12 @@ class EmblyxCoordinator:
         self._cloud_seen = monotonic()
         self.cloud_last_success_at = datetime.now(UTC).isoformat(timespec="seconds")
         online = model.connectivity(node) is True
-        self._after_cloud_read(None if online else "cloud_offline")
+        self._after_cloud_read(
+            None if online else "cloud_offline",
+            standby=online
+            and is_standby(model.value(node, model.resolve(node, "status")))
+            and not any(model.boolean_status(node, key) for key in ("ring", "door")),
+        )
         if online:
             self.last_complete_cloud = self.cloud_last_success_at
         self._fresh_for = max(30, self._cloud_interval + 15)

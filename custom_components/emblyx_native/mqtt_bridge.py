@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 from .api import ApiError, CommandExpired, Unconfirmed, check_deadline, local_host
+from .standby import MAX_SNAPSHOT_AGE, StandbyWindow
 from .traffic import TrafficCounter
 
 # The intercom can sleep between reports. A passive deadline expires old
@@ -240,6 +241,8 @@ class MQTTBridge:
         self._settings = {k: v for k, v in (settings or {}).items() if k in keys}
         self._last_live = None
         self._last_complete_update = None
+        self._standby = StandbyWindow()
+        self._timer_at: float | None = None
         self._silence_timer: asyncio.TimerHandle | None = None
         self._live_until: float | None = None
         self._connection = "connecting"
@@ -261,34 +264,74 @@ class MQTTBridge:
         self._invalid = False
 
     def _cancel_liveness(self):
-        self._live_until = None
+        self._standby.reset()
+        self._timer_at = self._live_until = None
         if self._silence_timer is not None:
             self._silence_timer.cancel()
             self._silence_timer = None
 
-    def _mark_snapshot(self):
-        """Only a live, validated full state can renew the measurement deadline."""
+    def _schedule_check(self, deadline):
+        # Keep one timer. A return to active mode can shorten the deadline.
+        if self._silence_timer is not None:
+            if self._timer_at <= deadline:
+                return
+            self._silence_timer.cancel()
+        self._timer_at = deadline
+        self._silence_timer = self.hass.loop.call_at(deadline, self._check_silence)
+
+    def _mark_snapshot(self, snapshot):
+        """Only a live, validated full state starts a new measurement window."""
         self._last_live = datetime.now(UTC).isoformat()
         self._last_complete_update = self._last_live
-        self._live_until = self.hass.loop.time() + _SILENCE_SECONDS
-        if self._silence_timer is None:
-            self._silence_timer = self.hass.loop.call_at(
-                self._live_until, self._check_silence
-            )
+        now = self.hass.loop.time()
+        self._standby.snapshot(snapshot, now, _SILENCE_SECONDS)
+        self._live_until = self._standby.snapshot_deadline or now + _SILENCE_SECONDS
+        self._schedule_check(self._live_until)
+
+    def _mark_heartbeat(self):
+        self._last_live = datetime.now(UTC).isoformat()
+        if self._standby.deadline is None:
+            return
+        now = self.hass.loop.time()
+        self._standby.heartbeat(now, _SILENCE_SECONDS)
+        if now < self._live_until:
+            self._live_until = self._standby.snapshot_deadline
+            self._schedule_check(self._live_until)
+        elif now < self._standby.deadline:
+            # Beyond the full-state limit, watch only the lower-rate backup.
+            self._schedule_check(self._standby.deadline)
 
     def _check_silence(self):
         if self._silence_timer is None or self._live_until is None:
             return
-        self._silence_timer = None
-        if self.hass.loop.time() < self._live_until:
-            # A newer state extended the deadline. Keep a single timer.
-            self._silence_timer = self.hass.loop.call_at(
-                self._live_until, self._check_silence
-            )
+        already_expired = self._timer_at > self._live_until
+        self._silence_timer = self._timer_at = None
+        now = self.hass.loop.time()
+        if now < self._live_until:
+            self._schedule_check(self._live_until)
+            return
+        if self._standby.deadline is not None and now < self._standby.deadline:
+            # Every full report has a hard age limit, even with live heartbeats.
+            self._schedule_check(self._standby.deadline)
+            if already_expired:
+                return
         else:
-            # Leave the subscription open to detect recovery without a probe.
-            self._generation += 1
-            self._on_change()
+            self._standby.reset()
+        # Leave subscriptions open for live events and eventual recovery.
+        self._generation += 1
+        self._on_change()
+
+    @property
+    def standby_responsive(self):
+        """The paired intercom still reports online, independently of data age."""
+        return (
+            self.link_connected
+            and self._standby.deadline is not None
+            and self.hass.loop.time() < self._standby.deadline
+            and (
+                not self._embedded or bool(self._mqtt and self._mqtt.subscribed("open"))
+            )
+        )
 
     @property
     def embedded(self):
@@ -354,7 +397,12 @@ class MQTTBridge:
             "link_connected": self.link_connected,
             "last_complete_update": self.last_complete_update,
             "telemetry_fresh": self.telemetry_fresh,
-            "silence_timeout_seconds": _SILENCE_SECONDS,
+            "silence_timeout_seconds": self._standby.timeout(_SILENCE_SECONDS),
+            "standby_responsive": self.standby_responsive,
+            "heartbeat_interval_seconds": self._standby.interval,
+            "max_snapshot_age_seconds": MAX_SNAPSHOT_AGE
+            if self._standby.deadline is not None
+            else _SILENCE_SECONDS,
             "telemetry_stale": self._live_until is not None
             and not self.telemetry_fresh,
         }
@@ -476,7 +524,7 @@ class MQTTBridge:
                 self._cancel_liveness()
                 self._drop_readings()
             elif not retain:
-                self._last_live = datetime.now(UTC).isoformat()
+                self._mark_heartbeat()
             self._on_change()
         elif key == "state":
             # A delayed retained replay must never replace a live sample or
@@ -488,7 +536,7 @@ class MQTTBridge:
             if snapshot:
                 self._seen = True
                 if not retain:
-                    self._mark_snapshot()
+                    self._mark_snapshot(snapshot)
                     self.live_sequence += 1
                 self.state = snapshot
             else:

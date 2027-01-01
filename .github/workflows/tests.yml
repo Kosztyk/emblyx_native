@@ -31,6 +31,7 @@ jobs:
           python tests/ha_translation_smoke.py
           python tests/ha_embedded_smoke.py
           python tests/ha_failover_smoke.py
+          python tests/ha_standby_smoke.py
           python tests/ha_power_smoke.py
           python tests/ha_b8_entity_smoke.py
           python tests/ha_b8_backoff_smoke.py
