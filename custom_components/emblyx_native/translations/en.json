@@ -1,0 +1,960 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your Emblyx intercom",
+        "description": "Choose a starting connection. You can add MQTT to an existing cloud or local entry in Configure.",
+        "menu_options": {
+          "cloud": "RainMaker cloud with optional local access",
+          "local": "Intercom web dashboard",
+          "mqtt": "External MQTT broker (Mosquitto)",
+          "embedded": "Built-in MQTT broker (no add-on)"
+        }
+      },
+      "cloud": {
+        "title": "Sign in to RainMaker",
+        "description": "Use your RainMaker Classic email and password.",
+        "data": {
+          "RainMaker email address": "RainMaker email address",
+          "RainMaker password": "RainMaker password"
+        },
+        "data_description": {
+          "RainMaker email address": "Use the email for your RainMaker Classic account.",
+          "RainMaker password": "Use your RainMaker Classic password."
+        }
+      },
+      "node": {
+        "title": "Select your intercom",
+        "description": "These intercoms are linked to your RainMaker account.",
+        "data": {
+          "Intercom serial number": "Intercom serial number"
+        },
+        "data_description": {
+          "Intercom serial number": "Choose your intercom from the list."
+        }
+      },
+      "hybrid": {
+        "title": "Add local access (optional)",
+        "description": "Leave these fields blank to use the cloud without a local web connection.",
+        "data": {
+          "Intercom IP or hostname": "Intercom IP or hostname",
+          "Use HTTPS for the intercom web dashboard": "Use HTTPS for the intercom web dashboard",
+          "Dashboard username": "Dashboard username",
+          "Dashboard password": "Dashboard password",
+          "Allow unencrypted or unauthenticated local access": "Allow unencrypted or unauthenticated local access"
+        },
+        "data_description": {
+          "Intercom IP or hostname": "Use the intercom’s own local address, for example 192.168.1.20. Omit the protocol and any path.",
+          "Use HTTPS for the intercom web dashboard": "Enable only if the intercom supports HTTPS with a trusted certificate.",
+          "Dashboard username": "Enter the username you use to open the intercom’s web dashboard, if required.",
+          "Dashboard password": "Enter the password for the intercom’s web dashboard, if required.",
+          "Allow unencrypted or unauthenticated local access": "Use only on a trusted network. HTTP can expose passwords and commands."
+        }
+      },
+      "local": {
+        "title": "Connect to your intercom",
+        "description": "Use the same address and login you use to open the intercom in a browser.",
+        "data": {
+          "Intercom IP or hostname": "Intercom IP or hostname",
+          "Use HTTPS for the intercom web dashboard": "Use HTTPS for the intercom web dashboard",
+          "Dashboard username": "Dashboard username",
+          "Dashboard password": "Dashboard password",
+          "Allow unencrypted or unauthenticated local access": "Allow unencrypted or unauthenticated local access"
+        },
+        "data_description": {
+          "Intercom IP or hostname": "Use the intercom’s own local address, for example 192.168.1.20. Omit the protocol and any path.",
+          "Use HTTPS for the intercom web dashboard": "Enable only if the intercom supports HTTPS with a trusted certificate.",
+          "Dashboard username": "Enter the username you use to open the intercom’s web dashboard, if required.",
+          "Dashboard password": "Enter the password for the intercom’s web dashboard, if required.",
+          "Allow unencrypted or unauthenticated local access": "Use only on a trusted network. HTTP can expose passwords and commands."
+        }
+      },
+      "mqtt": {
+        "title": "External MQTT server",
+        "description": "Use these settings only for a separate broker such as Mosquitto.",
+        "data": {
+          "External MQTT broker address": "External MQTT broker address",
+          "External MQTT broker port": "External MQTT broker port",
+          "Use an encrypted connection to the external broker": "Use an encrypted connection to the external broker",
+          "External broker username": "External broker username",
+          "External broker password": "External broker password",
+          "Battery and updates": "Battery and updates"
+        },
+        "data_description": {
+          "External MQTT broker address": "Enter the broker IP or hostname. To use a broker detected by Home Assistant Supervisor, leave this and both login fields blank.",
+          "External MQTT broker port": "Use the port set on your MQTT server. Keep 1883 for automatic detection.",
+          "Use an encrypted connection to the external broker": "Enable if your broker uses TLS. Leave off for automatic detection.",
+          "External broker username": "Use the account set up on the external broker.",
+          "External broker password": "Use the password for that broker account.",
+          "Battery and updates": "Eco checks the intercom only on demand while MQTT or cloud works. If both are down, automatic HTTP checks start when permitted. Repeated failures slow down retries until the connection recovers."
+        }
+      },
+      "mqtt_device": {
+        "title": "Choose an MQTT intercom",
+        "description": "These intercoms were found on the external server.",
+        "data": {
+          "Intercom serial number": "Intercom serial number"
+        },
+        "data_description": {
+          "Intercom serial number": "Choose your intercom from the list."
+        }
+      },
+      "embedded": {
+        "title": "Set up the built-in MQTT server",
+        "description": "Home Assistant will receive messages from your intercom. Enter Home Assistant’s address first. You’ll copy these connection details to the intercom after saving.",
+        "data": {
+          "Intercom serial number": "Intercom serial number",
+          "Battery and updates": "Battery and updates",
+          "Home Assistant IP address": "Home Assistant IP address",
+          "MQTT port": "MQTT port",
+          "MQTT username": "MQTT username",
+          "MQTT password (12–64 chars)": "MQTT password (12–64 chars)",
+          "Allowed intercom IP (optional)": "Allowed intercom IP (optional)"
+        },
+        "data_description": {
+          "Intercom serial number": "Enter the 12 characters of the Emblyx serial number (0–9 and A–F), without separators.",
+          "Battery and updates": "Eco checks the intercom only on demand while MQTT or cloud works. If both are down, automatic HTTP checks start when permitted. Repeated failures slow down retries until the connection recovers.",
+          "Home Assistant IP address": "Use the local IP of the computer running Home Assistant, for example 192.168.1.10. Omit the protocol and port. Check any suggested address.",
+          "MQTT port": "Keep 1884 unless it is already in use. Enter the same port on the intercom.",
+          "MQTT username": "Keep emblyx or choose a separate name for the intercom. Your Home Assistant login stays separate.",
+          "MQTT password (12–64 chars)": "Use a separate password for the intercom. Use 12–64 letters (A–Z, a–z), digits or symbols without spaces.",
+          "Allowed intercom IP (optional)": "Leave blank unless the intercom has a fixed IP. Entering it blocks connections from all other addresses."
+        }
+      },
+      "confirm_embedded": {
+        "title": "Connect the intercom to Home Assistant",
+        "description": "Intercom ending in **{serial_suffix}**. Save these settings here first. Then open the intercom’s **Web Dashboard → Smart Home**.\n\n1. Turn on **Enable Home Assistant**.\n2. Set **MQTT Address** to **{host}** and **MQTT Port** to **{port}**.\n3. Enter **{username}** and the dedicated MQTT password.\n4. Press **Connect** on the intercom.",
+        "data": {
+          "Start the built-in broker on this private network": "Start the built-in broker on this private network"
+        },
+        "data_description": {
+          "Start the built-in broker on this private network": "Use only on a trusted network. This connection is unencrypted. Keep the port closed to the internet."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "RainMaker credentials rejected. Use an email/password account.",
+      "cannot_connect": "Unable to connect to the RainMaker Classic API.",
+      "no_devices": "No identifiable Emblyx nodes were found.",
+      "node_missing": "The previously selected device is not present in this account.",
+      "invalid_host": "Check the LAN address and credential format.",
+      "invalid_local_auth": "Local dashboard credentials rejected.",
+      "cannot_connect_local": "Wake the device and check the LAN address, protocol and HTTPS certificate. The battery reading must be valid.",
+      "missing_host": "Enter the LAN address.",
+      "duplicate_host": "Another Emblyx entry already uses this address.",
+      "incomplete_credentials": "Enter the LAN username and password together. A saved password cannot be used with a different address, protocol or username.",
+      "insecure_credentials": "Use verified HTTPS or explicitly allow unencrypted HTTP credentials on a trusted network.",
+      "invalid_broker": "Check the broker host, port and TLS. For Supervisor, leave the host blank, port 1883 and TLS off.",
+      "broker_credentials": "Check the MQTT username and password. Re-enter the password when changing the connection.",
+      "broker_unavailable": "No usable broker was advertised. Start Mosquitto or enter the broker details manually.",
+      "authentication_failed": "Broker rejected the MQTT login.",
+      "tls_error": "Check the MQTT TLS certificate, hostname and port.",
+      "subscription_error": "Check permission to subscribe to Emblyx topics.",
+      "disconnected": "Could not connect to the broker. Check the address and port.",
+      "no_mqtt_devices": "No Emblyx intercom found. Check the broker, wake the intercom and retry.",
+      "invalid_profile": "Choose a listed polling profile.",
+      "invalid_mqtt_serial": "Enter the 12 hexadecimal digits of the paired intercom serial for the built-in broker.",
+      "embedded_address": "Enter a private LAN IPv4 address assigned to Home Assistant.",
+      "embedded_port": "Choose a free port between 1024 and 65535.",
+      "embedded_username": "Use 1–32 letters, digits, dots, underscores or hyphens.",
+      "embedded_password": "Enter a new dedicated password of 12–64 printable ASCII characters without spaces.",
+      "embedded_device_ip": "Enter the intercom’s private LAN IPv4 address or leave it blank.",
+      "embedded_conflict": "Another Native entry uses this address and port.",
+      "embedded_confirm": "Check the box to start the broker or cancel to leave the settings unchanged.",
+      "embedded_settings": "Check the built-in broker settings."
+    },
+    "abort": {
+      "already_configured": "This intercom is already configured.",
+      "no_devices": "No identifiable Emblyx nodes were found.",
+      "reauth_successful": "RainMaker session renewed."
+    }
+  },
+  "options": {
+    "step": {
+      "connection": {
+        "title": "How should Emblyx connect?",
+        "description": "For MQTT without Mosquitto, choose **Built-in broker (no add-on)** and continue. Emblyx tries MQTT first, then RainMaker, then local web access when configured.",
+        "data": {
+          "MQTT connection": "MQTT connection",
+          "Battery and updates": "Battery and updates",
+          "Use RainMaker cloud as a backup": "Use RainMaker cloud as a backup",
+          "Intercom serial number (MQTT)": "Intercom serial number (MQTT)",
+          "Change settings for the current MQTT connection": "Change settings for the current MQTT connection",
+          "Change the local web connection": "Change the local web connection",
+          "Pause cloud checks while MQTT is connected": "Pause cloud checks while MQTT is connected"
+        },
+        "data_description": {
+          "MQTT connection": "Choose Built-in to connect directly to Home Assistant. External uses a separate server. Off keeps only your other connections.",
+          "Battery and updates": "Eco checks the intercom only on demand while MQTT or cloud works. If both are down, automatic HTTP checks start when permitted. Repeated failures slow down retries until the connection recovers.",
+          "Use RainMaker cloud as a backup": "RainMaker takes over if MQTT disconnects or sends no complete reading for 12 minutes. Checks start at 15 seconds and slow to at most 5 minutes between retries. Turning this off keeps your saved login.",
+          "Intercom serial number (MQTT)": "For the built-in server, enter the 12 characters of the Emblyx serial number (0–9 and A–F). Leave blank if you do not use MQTT.",
+          "Change settings for the current MQTT connection": "Only check this to edit your current server or login. Switching servers opens the right settings automatically.",
+          "Change the local web connection": "Set up local access to allow HTTP backup checks. Leave unchecked to keep your current settings.",
+          "Pause cloud checks while MQTT is connected": "Pause scheduled RainMaker checks while MQTT provides live data. Checks resume automatically if MQTT stops responding. The initial cloud check still runs at startup."
+        }
+      },
+      "local": {
+        "title": "Intercom web access",
+        "description": "These settings are for the intercom’s own web dashboard. Your MQTT login stays separate.",
+        "data": {
+          "Intercom IP or hostname": "Intercom IP or hostname",
+          "Use HTTPS for the intercom web dashboard": "Use HTTPS for the intercom web dashboard",
+          "Dashboard username": "Dashboard username",
+          "Dashboard password": "Dashboard password",
+          "Allow unencrypted or unauthenticated local access": "Allow unencrypted or unauthenticated local access",
+          "Remove saved dashboard login": "Remove saved dashboard login"
+        },
+        "data_description": {
+          "Intercom IP or hostname": "Use the intercom’s own local address, for example 192.168.1.20. Omit the protocol and any path.",
+          "Use HTTPS for the intercom web dashboard": "Enable only if the intercom supports HTTPS with a trusted certificate.",
+          "Dashboard username": "Enter the username you use to open the intercom’s web dashboard, if required.",
+          "Dashboard password": "Enter the password for the intercom’s web dashboard, if required. If optional, leave blank to keep the saved password for the same connection and username.",
+          "Allow unencrypted or unauthenticated local access": "Use only on a trusted network. HTTP can expose passwords and commands.",
+          "Remove saved dashboard login": "Leave the password blank when removing the stored login."
+        }
+      },
+      "confirm_insecure": {
+        "title": "Confirm local access",
+        "description": "The connection has changed. Check that {host} is your intercom. Leave unchecked to go back without contacting it.",
+        "data": {
+          "Allow unencrypted or unauthenticated local access": "Allow unencrypted or unauthenticated local access"
+        },
+        "data_description": {
+          "Allow unencrypted or unauthenticated local access": "Use only on a trusted network. HTTP can expose passwords and commands."
+        }
+      },
+      "external": {
+        "title": "External MQTT server",
+        "description": "Use these settings only for a separate broker such as Mosquitto.",
+        "data": {
+          "External MQTT broker address": "External MQTT broker address",
+          "External MQTT broker port": "External MQTT broker port",
+          "Use an encrypted connection to the external broker": "Use an encrypted connection to the external broker",
+          "External broker username": "External broker username",
+          "External broker password": "External broker password",
+          "Forget this broker and use automatic detection": "Forget this broker and use automatic detection",
+          "Find the intercom on this external broker": "Find the intercom on this external broker"
+        },
+        "data_description": {
+          "External MQTT broker address": "Enter the broker IP or hostname. To use a broker detected by Home Assistant Supervisor, leave this and both login fields blank.",
+          "External MQTT broker port": "Use the port set on your MQTT server. Keep 1883 for automatic detection.",
+          "Use an encrypted connection to the external broker": "Enable if your broker uses TLS. Leave off for automatic detection.",
+          "External broker username": "Use the account set up on the external broker.",
+          "External broker password": "Use the password for that broker account. If optional, leave blank to keep the saved password for the same connection and username.",
+          "Forget this broker and use automatic detection": "Removes the saved external address and login. Leave the password blank when choosing this.",
+          "Find the intercom on this external broker": "Check this to look for an Emblyx intercom on the external server when you continue."
+        }
+      },
+      "mqtt_device": {
+        "title": "Choose an MQTT intercom",
+        "description": "These intercoms were found on the external server.",
+        "data": {
+          "Intercom serial number": "Intercom serial number"
+        },
+        "data_description": {
+          "Intercom serial number": "Choose your intercom from the list."
+        }
+      },
+      "embedded": {
+        "title": "Set up the built-in MQTT server",
+        "description": "Home Assistant will receive messages from your intercom. Enter Home Assistant’s address first. You’ll copy these connection details to the intercom after saving.",
+        "data": {
+          "Home Assistant IP address": "Home Assistant IP address",
+          "MQTT port": "MQTT port",
+          "MQTT username": "MQTT username",
+          "MQTT password (12–64 chars)": "MQTT password (12–64 chars)",
+          "Allowed intercom IP (optional)": "Allowed intercom IP (optional)"
+        },
+        "data_description": {
+          "Home Assistant IP address": "Use the local IP of the computer running Home Assistant, for example 192.168.1.10. Omit the protocol and port. Check any suggested address.",
+          "MQTT port": "Keep 1884 unless it is already in use. Enter the same port on the intercom.",
+          "MQTT username": "Keep emblyx or choose a separate name for the intercom. Your Home Assistant login stays separate.",
+          "MQTT password (12–64 chars)": "Use a separate password for the intercom. Use 12–64 letters (A–Z, a–z), digits or symbols without spaces. If optional, leave blank to keep the saved password for the same connection and username.",
+          "Allowed intercom IP (optional)": "Leave blank unless the intercom has a fixed IP. Entering it blocks connections from all other addresses."
+        }
+      },
+      "confirm_embedded": {
+        "title": "Connect the intercom to Home Assistant",
+        "description": "Intercom ending in **{serial_suffix}**. Save these settings here first. Then open the intercom’s **Web Dashboard → Smart Home**.\n\n1. Turn on **Enable Home Assistant**.\n2. Set **MQTT Address** to **{host}** and **MQTT Port** to **{port}**.\n3. Enter **{username}** and the dedicated MQTT password.\n4. Press **Connect** on the intercom.",
+        "data": {
+          "Start the built-in broker on this private network": "Start the built-in broker on this private network"
+        },
+        "data_description": {
+          "Start the built-in broker on this private network": "Use only on a trusted network. This connection is unencrypted. Keep the port closed to the internet."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Check the LAN address and credential format.",
+      "invalid_local_auth": "Local credentials rejected.",
+      "cannot_connect_local": "Wake the device and check the LAN address, protocol and HTTPS certificate. The battery reading must be valid.",
+      "missing_host": "Enter the LAN address or clear the local credentials for cloud-only access.",
+      "duplicate_host": "Another Emblyx entry already uses this address.",
+      "incomplete_credentials": "Enter the LAN username and password together. A saved password cannot be used with a different address, protocol or username.",
+      "insecure_credentials": "Use verified HTTPS or explicitly allow unencrypted HTTP credentials on a trusted network.",
+      "clear_with_password": "Choose either removing the saved credentials or entering a new password.",
+      "invalid_mqtt_serial": "Enter the 12 hexadecimal digits of the paired intercom serial for the built-in broker.",
+      "mqtt_serial_mismatch": "This serial does not match the paired intercom.",
+      "invalid_broker": "Check the broker host, port and TLS. For Supervisor, leave the host blank, port 1883 and TLS off.",
+      "broker_credentials": "Check the MQTT username and password. Re-enter the password when changing the connection.",
+      "broker_unavailable": "No usable broker was advertised. Start Mosquitto or enter the broker details manually.",
+      "authentication_failed": "Broker rejected the MQTT login.",
+      "tls_error": "Check the MQTT TLS certificate, hostname and port.",
+      "subscription_error": "Check permission to subscribe to Emblyx topics.",
+      "disconnected": "Could not connect to the broker. Check the address and port.",
+      "no_mqtt_devices": "No Emblyx intercom found. Check the broker, wake the intercom and retry.",
+      "invalid_profile": "Choose a listed polling profile.",
+      "no_transport": "Enable at least one configured connection.",
+      "duplicate_mqtt_serial": "Another Native entry already uses this serial.",
+      "embedded_address": "Enter a private LAN IPv4 address assigned to Home Assistant.",
+      "embedded_port": "Choose a free port between 1024 and 65535.",
+      "embedded_username": "Use 1–32 letters, digits, dots, underscores or hyphens.",
+      "embedded_password": "Enter a new dedicated password of 12–64 printable ASCII characters without spaces.",
+      "embedded_device_ip": "Enter the intercom’s private LAN IPv4 address or leave it blank.",
+      "embedded_conflict": "Another Native entry uses this address and port.",
+      "embedded_confirm": "Check the box to start the broker or cancel to leave the settings unchanged.",
+      "embedded_settings": "Check the built-in broker settings.",
+      "embedded_needs_mqtt": "Enable Native MQTT to use the built-in broker.",
+      "embedded_scan": "Turn off external broker scanning when using the built-in broker.",
+      "invalid_mqtt_mode": "Choose a connection from the list."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Battery level"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "status": {
+        "name": "System status"
+      },
+      "intercom": {
+        "name": "Intercom configuration"
+      },
+      "unlock_status": {
+        "name": "Door unlock configuration"
+      },
+      "local_ip": {
+        "name": "Local IP address",
+        "state_attributes": {
+          "source": {
+            "name": "Address reported by",
+            "state": {
+              "mqtt": "MQTT",
+              "http": "HTTP",
+              "http_cached": "Previous local HTTP check"
+            }
+          }
+        }
+      },
+      "local_battery_level": {
+        "name": "Local battery level"
+      },
+      "local_battery_voltage": {
+        "name": "Local battery voltage"
+      },
+      "dashboard": {
+        "name": "Dashboard link"
+      },
+      "firmware": {
+        "name": "Firmware version"
+      },
+      "uptime": {
+        "name": "System uptime"
+      },
+      "chatbot": {
+        "name": "ChatBot platform"
+      },
+      "restore_backup": {
+        "name": "Restore backup status"
+      },
+      "reset_options": {
+        "name": "Reset options status"
+      },
+      "local_api_status": {
+        "name": "Local API status",
+        "state": {
+          "connected": "Connected",
+          "sleeping": "Power saving",
+          "retrying": "Retrying",
+          "disconnected": "Disconnected",
+          "authentication_failed": "Authentication failed",
+          "error": "Local API error",
+          "on_demand": "On demand",
+          "checking": "Checking HTTP backup"
+        },
+        "state_attributes": {
+          "http_polling": {
+            "name": "Local checks",
+            "state": {
+              "on_demand": "On demand",
+              "scheduled": "Scheduled",
+              "fallback": "Automatic HTTP backup",
+              "disabled": "Automatic checks off"
+            }
+          },
+          "http_interval_seconds": {
+            "name": "Current HTTP check interval (seconds)"
+          },
+          "last_success": {
+            "name": "Last successful check"
+          },
+          "consecutive_failures": {
+            "name": "Consecutive failures"
+          },
+          "stale": {
+            "name": "Using an older reading"
+          },
+          "http_fallback_interval_seconds": {
+            "name": "Initial HTTP backup interval (seconds)"
+          }
+        }
+      },
+      "preferred_route": {
+        "name": "Preferred unlock route",
+        "state": {
+          "mqtt": "MQTT",
+          "lan": "Local API",
+          "cloud": "RainMaker",
+          "unavailable_route": "No connection"
+        },
+        "state_attributes": {
+          "pause_cloud_on_mqtt": {
+            "name": "Pause cloud checks on MQTT"
+          },
+          "cloud_polling_paused": {
+            "name": "Cloud checks paused"
+          },
+          "http_fallback_active": {
+            "name": "Automatic HTTP backup active"
+          },
+          "http_fallback_interval_seconds": {
+            "name": "Initial HTTP backup interval (seconds)"
+          },
+          "http_interval_seconds": {
+            "name": "Current HTTP check interval (seconds)"
+          },
+          "cloud_interval_seconds": {
+            "name": "Current RainMaker check interval (seconds)"
+          },
+          "poll_profile": {
+            "name": "Battery and updates",
+            "state": {
+              "eco": "Eco",
+              "balanced": "Balanced",
+              "performance": "Performance"
+            }
+          },
+          "mqtt_status": {
+            "name": "Direct MQTT status",
+            "state": {
+              "disabled": "Disabled",
+              "broker_unavailable": "Broker unavailable · check Native settings",
+              "disconnected": "Broker disconnected",
+              "invalid_serial": "Invalid serial",
+              "subscription_error": "Subscription failed",
+              "awaiting_status": "Waiting for intercom status",
+              "offline": "Intercom offline",
+              "awaiting_state": "Waiting for intercom data",
+              "invalid_state": "Invalid intercom data",
+              "awaiting_live": "Waiting for a live message",
+              "connected": "Connected directly",
+              "connecting": "Connecting to broker",
+              "authentication_failed": "Broker login rejected",
+              "tls_error": "TLS connection failed",
+              "listening": "Listening for intercom",
+              "port_in_use": "Port in use",
+              "bind_failed": "Listener unavailable · check LAN address",
+              "device_ip_rejected": "Intercom address rejected",
+              "awaiting_subscription": "Waiting for command subscription",
+              "stale": "No complete MQTT update for 12 minutes"
+            }
+          },
+          "active_communication": {
+            "name": "Active communication",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "Local HTTP",
+              "none": "No verified connection"
+            }
+          },
+          "connection_health": {
+            "name": "Connection health",
+            "state": {
+              "healthy": "Healthy",
+              "limited": "Receiving updates · Commands limited",
+              "fallback": "Using backup connection",
+              "unavailable": "No recent readings",
+              "checking": "Checking connection"
+            }
+          },
+          "last_complete_update": {
+            "name": "Last complete device update"
+          },
+          "last_update_minutes_ago": {
+            "name": "Minutes since last complete update"
+          },
+          "cloud_backup": {
+            "name": "Cloud backup",
+            "state": {
+              "active": "In use",
+              "disabled": "Automatic checks off",
+              "checking": "Checking connection",
+              "not_configured": "Not configured",
+              "authentication_failed": "Login failed",
+              "retrying": "Unavailable · Will retry",
+              "offline": "Intercom offline · Will retry",
+              "paused": "Configured · Paused for MQTT",
+              "waiting": "Waiting for data",
+              "standby": "Ready · Scheduled checks"
+            }
+          },
+          "http_backup": {
+            "name": "Local HTTP backup",
+            "state": {
+              "active": "In use",
+              "disabled": "Automatic checks off",
+              "checking": "Checking connection",
+              "not_configured": "Not configured",
+              "authentication_failed": "Login failed",
+              "retrying": "Unavailable · Will retry",
+              "on_demand": "Configured · On demand",
+              "scheduled": "Scheduled checks"
+            }
+          },
+          "last_fallback_reason": {
+            "name": "Last fallback reason",
+            "state": {
+              "none": "No fallback since startup",
+              "mqtt_stale": "MQTT readings expired",
+              "mqtt_disconnected": "MQTT disconnected",
+              "mqtt_offline": "Intercom offline on MQTT",
+              "mqtt_subscription": "MQTT command channel missing",
+              "cloud_timeout": "RainMaker did not respond",
+              "cloud_offline": "RainMaker reported the intercom offline",
+              "cloud_error": "RainMaker request failed",
+              "cloud_auth": "RainMaker login failed",
+              "cloud_expired": "RainMaker readings expired",
+              "mqtt_waiting": "Waiting for first usable MQTT connection"
+            }
+          },
+          "last_command": {
+            "name": "Last command",
+            "state": {
+              "unlock": "Unlock door",
+              "light": "Staircase light",
+              "restart": "Restart",
+              "operation": "Operation mode",
+              "alert": "Alert level",
+              "active": "Active mode",
+              "chatbot": "ChatBot platform",
+              "config": "Intercom configuration",
+              "open_config": "Door unlock configuration",
+              "backup": "Restore backup",
+              "reset": "Reset options",
+              "phone": "Phone number"
+            }
+          },
+          "last_command_result": {
+            "name": "Last command result",
+            "state": {
+              "none": "No command since startup",
+              "accepted": "Request accepted · Action unverified",
+              "published": "Published · Device action unconfirmed",
+              "unconfirmed": "Outcome unknown · Check before retrying",
+              "error": "Command failed",
+              "expired": "Expired before sending",
+              "reported_match": "Device reported the requested setting",
+              "readback_unconfirmed": "Setting not confirmed"
+            }
+          },
+          "last_command_route": {
+            "name": "Last command sent via",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "Local HTTP"
+            }
+          },
+          "last_command_at": {
+            "name": "Last command time"
+          },
+          "last_unlock_route": {
+            "name": "Last unlock request via",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "Local HTTP"
+            }
+          },
+          "last_unlock_result": {
+            "name": "Last unlock request result",
+            "state": {
+              "none": "No command since startup",
+              "accepted": "Request accepted · Action unverified",
+              "published": "Published · Device action unconfirmed",
+              "unconfirmed": "Outcome unknown · Check before retrying",
+              "error": "Command failed",
+              "expired": "Expired before sending",
+              "reported_match": "Device reported the requested setting",
+              "readback_unconfirmed": "Setting not confirmed"
+            }
+          },
+          "staircase_light_availability": {
+            "name": "Staircase light availability",
+            "state": {
+              "unknown": "Support not verified",
+              "offline": "Reported unavailable by intercom",
+              "missing_subscription": "Intercom has not subscribed to light commands",
+              "available": "Available over MQTT",
+              "cloud": "Available through RainMaker"
+            }
+          },
+          "local_api_ready": {
+            "name": "Local action permitted"
+          },
+          "cloud_configured": {
+            "name": "Cloud configured"
+          }
+        }
+      },
+      "mqtt_status": {
+        "name": "Direct MQTT status",
+        "state": {
+          "disabled": "Disabled",
+          "broker_unavailable": "Broker unavailable · check Native settings",
+          "disconnected": "Broker disconnected",
+          "invalid_serial": "Invalid serial",
+          "subscription_error": "Subscription failed",
+          "awaiting_status": "Waiting for intercom status",
+          "offline": "Intercom offline",
+          "awaiting_state": "Waiting for intercom data",
+          "invalid_state": "Invalid intercom data",
+          "awaiting_live": "Waiting for a live message",
+          "connected": "Connected directly",
+          "connecting": "Connecting to broker",
+          "authentication_failed": "Broker login rejected",
+          "tls_error": "TLS connection failed",
+          "listening": "Listening for intercom",
+          "port_in_use": "Port in use",
+          "bind_failed": "Listener unavailable · check LAN address",
+          "device_ip_rejected": "Intercom address rejected",
+          "awaiting_subscription": "Waiting for command subscription",
+          "stale": "No complete MQTT update for 12 minutes"
+        },
+        "state_attributes": {
+          "connection_attempts": {
+            "name": "Connection attempts"
+          },
+          "authenticated_sessions": {
+            "name": "Authenticated sessions"
+          },
+          "rejected_connections": {
+            "name": "Rejected connections"
+          },
+          "rejected_subscriptions": {
+            "name": "Rejected subscriptions"
+          },
+          "last_connection_at": {
+            "name": "Last connection"
+          },
+          "last_rejection": {
+            "name": "Last rejection reason",
+            "state": {
+              "connection_busy": "Another login is in progress",
+              "client_conflict": "Another intercom is already connected",
+              "device_ip_rejected": "Intercom IP does not match the allowed address",
+              "rate_limited": "Too many connection attempts",
+              "authentication_failed": "MQTT username or password rejected",
+              "will_rejected": "Offline message rejected",
+              "subscription_rejected": "Subscription rejected",
+              "publish_rejected": "Unexpected MQTT topic",
+              "invalid_connect": "Invalid MQTT connection request",
+              "handshake_timeout": "Login timed out",
+              "handshake_aborted": "Connection closed before login",
+              "keepalive_timeout": "Intercom stopped responding",
+              "write_timeout": "Response timed out",
+              "traffic_limit": "Too many MQTT messages",
+              "protocol_error": "Invalid MQTT packet",
+              "internal_error": "Unexpected broker error",
+              "clean_disconnect": "Intercom disconnected normally",
+              "peer_closed": "Connection closed unexpectedly",
+              "session_replaced": "Intercom reconnected"
+            }
+          },
+          "last_rejection_at": {
+            "name": "Last rejection"
+          },
+          "last_disconnect_reason": {
+            "name": "Last disconnect reason",
+            "state": {
+              "connection_busy": "Another login is in progress",
+              "client_conflict": "Another intercom is already connected",
+              "device_ip_rejected": "Intercom IP does not match the allowed address",
+              "rate_limited": "Too many connection attempts",
+              "authentication_failed": "MQTT username or password rejected",
+              "will_rejected": "Offline message rejected",
+              "subscription_rejected": "Subscription rejected",
+              "publish_rejected": "Unexpected MQTT topic",
+              "invalid_connect": "Invalid MQTT connection request",
+              "handshake_timeout": "Login timed out",
+              "handshake_aborted": "Connection closed before login",
+              "keepalive_timeout": "Intercom stopped responding",
+              "write_timeout": "Response timed out",
+              "traffic_limit": "Too many MQTT messages",
+              "protocol_error": "Invalid MQTT packet",
+              "internal_error": "Unexpected broker error",
+              "clean_disconnect": "Intercom disconnected normally",
+              "peer_closed": "Connection closed unexpectedly",
+              "session_replaced": "Intercom reconnected"
+            }
+          },
+          "last_disconnect_at": {
+            "name": "Last disconnect"
+          },
+          "silence_timeout_seconds": {
+            "name": "Full reading expires after (seconds)"
+          },
+          "telemetry_stale": {
+            "name": "MQTT data out of date"
+          },
+          "link_connected": {
+            "name": "Intercom connected to MQTT"
+          },
+          "last_complete_update": {
+            "name": "Last full MQTT reading"
+          },
+          "telemetry_fresh": {
+            "name": "MQTT readings current"
+          },
+          "last_live_message": {
+            "name": "Last live MQTT message"
+          }
+        }
+      },
+      "mqtt_messages": {
+        "name": "MQTT messages received",
+        "state_attributes": {
+          "counting_since": {
+            "name": "Counting since"
+          }
+        }
+      },
+      "cloud_requests": {
+        "name": "RainMaker requests",
+        "state_attributes": {
+          "counting_since": {
+            "name": "Counting since"
+          }
+        }
+      },
+      "http_requests": {
+        "name": "Local HTTP requests",
+        "state_attributes": {
+          "counting_since": {
+            "name": "Counting since"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "connectivity": {
+        "name": "Cloud connectivity",
+        "state_attributes": {
+          "polling_status": {
+            "name": "Cloud checks",
+            "state": {
+              "paused": "Paused while MQTT provides live data",
+              "scheduled": "Scheduled",
+              "disabled": "Automatic checks off",
+              "authentication_failed": "Login failed"
+            }
+          },
+          "last_success": {
+            "name": "Last successful cloud check"
+          },
+          "last_known": {
+            "name": "Showing last known status"
+          }
+        }
+      },
+      "ring_status": {
+        "name": "Ring status"
+      },
+      "local_connectivity": {
+        "name": "Local API connectivity"
+      },
+      "door_signal": {
+        "name": "Door signal"
+      },
+      "mqtt_connectivity": {
+        "name": "MQTT connectivity",
+        "state_attributes": {
+          "command_ready": {
+            "name": "MQTT ready for commands"
+          },
+          "telemetry_fresh": {
+            "name": "MQTT readings current"
+          },
+          "status": {
+            "name": "Direct MQTT status",
+            "state": {
+              "disabled": "Disabled",
+              "broker_unavailable": "Broker unavailable · check Native settings",
+              "disconnected": "Broker disconnected",
+              "invalid_serial": "Invalid serial",
+              "subscription_error": "Subscription failed",
+              "awaiting_status": "Waiting for intercom status",
+              "offline": "Intercom offline",
+              "awaiting_state": "Waiting for intercom data",
+              "invalid_state": "Invalid intercom data",
+              "awaiting_live": "Waiting for a live message",
+              "connected": "Connected directly",
+              "connecting": "Connecting to broker",
+              "authentication_failed": "Broker login rejected",
+              "tls_error": "TLS connection failed",
+              "listening": "Listening for intercom",
+              "port_in_use": "Port in use",
+              "bind_failed": "Listener unavailable · check LAN address",
+              "device_ip_rejected": "Intercom address rejected",
+              "awaiting_subscription": "Waiting for command subscription",
+              "stale": "No complete MQTT update for 12 minutes"
+            }
+          }
+        }
+      },
+      "battery_charging": {
+        "name": "Battery charging"
+      },
+      "embedded_broker": {
+        "name": "Built-in MQTT broker"
+      }
+    },
+    "event": {
+      "ring_event": {
+        "name": "Doorbell",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      },
+      "door_event": {
+        "name": "Door unlock event",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "open": "Unlock reported"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "unlock": {
+        "name": "Unlock door",
+        "state_attributes": {
+          "poll_profile": {
+            "name": "Battery and updates",
+            "state": {
+              "eco": "Eco",
+              "balanced": "Balanced",
+              "performance": "Performance"
+            }
+          },
+          "cloud_polling_paused": {
+            "name": "Cloud checks paused"
+          },
+          "pause_cloud_on_mqtt": {
+            "name": "Pause cloud checks on MQTT"
+          },
+          "http_interval_seconds": {
+            "name": "Current HTTP check interval (seconds)"
+          },
+          "cloud_interval_seconds": {
+            "name": "Current RainMaker check interval (seconds)"
+          },
+          "http_fallback_interval_seconds": {
+            "name": "Initial HTTP backup interval (seconds)"
+          },
+          "http_fallback_active": {
+            "name": "Automatic HTTP backup active"
+          },
+          "mqtt_ready": {
+            "name": "MQTT ready for commands"
+          },
+          "preferred_route": {
+            "name": "Preferred unlock route",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "Local HTTP",
+              "unavailable_route": "No connection"
+            }
+          }
+        }
+      },
+      "light": {
+        "name": "Staircase light"
+      },
+      "restart": {
+        "name": "Emblyx restart"
+      },
+      "local_probe": {
+        "name": "Test local API"
+      }
+    },
+    "select": {
+      "operation": {
+        "name": "Operation mode"
+      },
+      "alert": {
+        "name": "Alert level"
+      },
+      "mqtt_active": {
+        "name": "Active mode"
+      },
+      "mqtt_chatbot": {
+        "name": "ChatBot platform"
+      },
+      "mqtt_config": {
+        "name": "Intercom configuration"
+      },
+      "mqtt_open_config": {
+        "name": "Door unlock command"
+      },
+      "mqtt_backup": {
+        "name": "Restore backup"
+      },
+      "mqtt_reset": {
+        "name": "Reset options"
+      }
+    },
+    "text": {
+      "mqtt_phone": {
+        "name": "Set phone number"
+      }
+    }
+  },
+  "selector": {
+    "mqtt_mode": {
+      "options": {
+        "built-in": "Built-in broker (no add-on)",
+        "external": "External broker (Mosquitto)",
+        "off": "Off"
+      }
+    },
+    "poll_profile": {
+      "options": {
+        "eco": "Eco · HTTP on demand · backup starts at 5 min",
+        "balanced": "Balanced · HTTP every 30 min · backup starts at 2 min",
+        "performance": "Performance · HTTP every 2 min · backup starts at 1 min"
+      }
+    }
+  }
+}

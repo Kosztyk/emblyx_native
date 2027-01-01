@@ -1,0 +1,960 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectează interfonul Emblyx",
+        "description": "Alege conexiunea inițială. Poți adăuga MQTT unei conexiuni cloud sau locale existente din Configurare.",
+        "menu_options": {
+          "cloud": "Cloud RainMaker cu acces local opțional",
+          "local": "Interfața web a interfonului",
+          "mqtt": "Server MQTT extern (Mosquitto)",
+          "embedded": "Server MQTT integrat (fără suplimente)"
+        }
+      },
+      "cloud": {
+        "title": "Autentificare RainMaker",
+        "description": "Folosește adresa de e-mail și parola contului RainMaker Classic.",
+        "data": {
+          "RainMaker email address": "E-mail RainMaker",
+          "RainMaker password": "Parolă RainMaker"
+        },
+        "data_description": {
+          "RainMaker email address": "Introdu adresa de e-mail a contului RainMaker Classic.",
+          "RainMaker password": "Introdu parola contului RainMaker Classic."
+        }
+      },
+      "node": {
+        "title": "Alege interfonul",
+        "description": "Aceste interfoane sunt asociate contului tău RainMaker.",
+        "data": {
+          "Intercom serial number": "Seria interfonului"
+        },
+        "data_description": {
+          "Intercom serial number": "Alege interfonul din listă."
+        }
+      },
+      "hybrid": {
+        "title": "Adaugă acces local (opțional)",
+        "description": "Lasă câmpurile necompletate pentru a folosi serviciul cloud fără conexiune web locală.",
+        "data": {
+          "Intercom IP or hostname": "IP sau nume interfon",
+          "Use HTTPS for the intercom web dashboard": "Folosește HTTPS pentru accesul la interfon",
+          "Dashboard username": "Utilizator interfon",
+          "Dashboard password": "Parolă interfon",
+          "Allow unencrypted or unauthenticated local access": "Permite accesul local fără criptare sau fără autentificare"
+        },
+        "data_description": {
+          "Intercom IP or hostname": "Introdu adresa locală a interfonului, de exemplu 192.168.1.20. Fără http:// sau cale.",
+          "Use HTTPS for the intercom web dashboard": "Activează doar dacă interfonul acceptă HTTPS cu un certificat de încredere.",
+          "Dashboard username": "Dacă interfonul cere autentificare, introdu numele folosit în interfața web a interfonului.",
+          "Dashboard password": "Dacă este necesar, introdu parola interfeței web a interfonului.",
+          "Allow unencrypted or unauthenticated local access": "Folosește doar într-o rețea de încredere. HTTP poate expune parolele și comenzile."
+        }
+      },
+      "local": {
+        "title": "Conectează-te la interfon",
+        "description": "Folosește adresa și contul cu care accesezi interfonul din browser.",
+        "data": {
+          "Intercom IP or hostname": "IP sau nume interfon",
+          "Use HTTPS for the intercom web dashboard": "Folosește HTTPS pentru accesul la interfon",
+          "Dashboard username": "Utilizator interfon",
+          "Dashboard password": "Parolă interfon",
+          "Allow unencrypted or unauthenticated local access": "Permite accesul local fără criptare sau fără autentificare"
+        },
+        "data_description": {
+          "Intercom IP or hostname": "Introdu adresa locală a interfonului, de exemplu 192.168.1.20. Fără http:// sau cale.",
+          "Use HTTPS for the intercom web dashboard": "Activează doar dacă interfonul acceptă HTTPS cu un certificat de încredere.",
+          "Dashboard username": "Dacă interfonul cere autentificare, introdu numele folosit în interfața web a interfonului.",
+          "Dashboard password": "Dacă este necesar, introdu parola interfeței web a interfonului.",
+          "Allow unencrypted or unauthenticated local access": "Folosește doar într-o rețea de încredere. HTTP poate expune parolele și comenzile."
+        }
+      },
+      "mqtt": {
+        "title": "Server MQTT extern",
+        "description": "Folosește aceste setări doar pentru un server separat, precum Mosquitto.",
+        "data": {
+          "External MQTT broker address": "Adresa serverului extern",
+          "External MQTT broker port": "Portul serverului extern",
+          "Use an encrypted connection to the external broker": "Criptează conexiunea la serverul extern (TLS)",
+          "External broker username": "Utilizator pe serverul extern",
+          "External broker password": "Parola serverului extern",
+          "Battery and updates": "Baterie și actualizări"
+        },
+        "data_description": {
+          "External MQTT broker address": "Introdu IP-ul sau numele serverului MQTT. Pentru detectare prin Home Assistant Supervisor, lasă necompletate adresa, utilizatorul și parola.",
+          "External MQTT broker port": "Folosește portul configurat pe serverul MQTT. Păstrează 1883 pentru detectare automată.",
+          "Use an encrypted connection to the external broker": "Activează dacă serverul folosește TLS. Lasă dezactivat pentru detectare automată.",
+          "External broker username": "Folosește contul creat pe serverul MQTT extern.",
+          "External broker password": "Introdu parola contului de pe serverul MQTT extern.",
+          "Battery and updates": "În Eco, verificările HTTP se fac la cerere cât timp funcționează MQTT sau cloud. Dacă ambele lipsesc, încep verificările HTTP automate permise. După eșecuri repetate, intervalul crește până la restabilirea conexiunii."
+        }
+      },
+      "mqtt_device": {
+        "title": "Alege un interfon MQTT",
+        "description": "Aceste interfoane au fost găsite pe serverul extern.",
+        "data": {
+          "Intercom serial number": "Seria interfonului"
+        },
+        "data_description": {
+          "Intercom serial number": "Alege interfonul din listă."
+        }
+      },
+      "embedded": {
+        "title": "Configurează serverul MQTT integrat",
+        "description": "Home Assistant va primi mesaje de la interfon. Introdu mai întâi adresa Home Assistant. După salvare, vei copia datele de conectare în interfon.",
+        "data": {
+          "Intercom serial number": "Seria interfonului",
+          "Battery and updates": "Baterie și actualizări",
+          "Home Assistant IP address": "Adresa IP Home Assistant",
+          "MQTT port": "Port MQTT",
+          "MQTT username": "Utilizator MQTT",
+          "MQTT password (12–64 chars)": "Parolă MQTT (12–64 caractere)",
+          "Allowed intercom IP (optional)": "IP interfon permis (opțional)"
+        },
+        "data_description": {
+          "Intercom serial number": "Introdu cele 12 caractere din seria Emblyx (0–9 și A–F), fără separatori.",
+          "Battery and updates": "În Eco, verificările HTTP se fac la cerere cât timp funcționează MQTT sau cloud. Dacă ambele lipsesc, încep verificările HTTP automate permise. După eșecuri repetate, intervalul crește până la restabilirea conexiunii.",
+          "Home Assistant IP address": "Introdu IP-ul local al sistemului pe care rulează Home Assistant, de exemplu 192.168.1.10. Fără http:// sau port. Verifică adresa sugerată.",
+          "MQTT port": "Păstrează 1884 dacă portul este liber. Introdu același port pe interfon.",
+          "MQTT username": "Păstrează emblyx sau alege un nume dedicat interfonului. Contul Home Assistant rămâne separat.",
+          "MQTT password (12–64 chars)": "Creează o parolă separată pentru interfon. Folosește 12–64 de litere fără diacritice, cifre sau simboluri, fără spații.",
+          "Allowed intercom IP (optional)": "Lasă necompletat dacă interfonul nu are IP fix. Dacă introduci IP-ul interfonului, conexiunile de la alte adrese vor fi blocate."
+        }
+      },
+      "confirm_embedded": {
+        "title": "Conectează interfonul la Home Assistant",
+        "description": "Interfon cu seria terminată în **{serial_suffix}**. Salvează întâi aceste setări. Apoi deschide **Web Dashboard → Smart Home** pe interfon.\n\n1. Activează **Enable Home Assistant**.\n2. La **MQTT Address** introdu **{host}**, iar la **MQTT Port** introdu **{port}**.\n3. Introdu utilizatorul **{username}** și parola dedicată MQTT.\n4. Apasă **Connect** pe interfon.",
+        "data": {
+          "Start the built-in broker on this private network": "Pornește serverul MQTT integrat în rețeaua locală"
+        },
+        "data_description": {
+          "Start the built-in broker on this private network": "Folosește doar o rețea de încredere. Conexiunea este necriptată. Nu expune portul la internet."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Date de autentificare RainMaker respinse. Utilizează un cont cu email și parolă.",
+      "cannot_connect": "Conexiunea cu API-ul RainMaker Classic a eșuat.",
+      "no_devices": "Nu a fost găsit niciun dispozitiv Emblyx identificabil.",
+      "node_missing": "Dispozitivul selectat anterior nu există în acest cont.",
+      "invalid_host": "Verifică adresa LAN și formatul datelor de autentificare.",
+      "invalid_local_auth": "Datele de autentificare locale au fost respinse.",
+      "cannot_connect_local": "Activează dispozitivul și verifică adresa LAN, protocolul și certificatul HTTPS. Valoarea bateriei trebuie să fie validă.",
+      "missing_host": "Introdu adresa LAN.",
+      "duplicate_host": "O altă configurare Emblyx folosește deja această adresă.",
+      "incomplete_credentials": "Introdu utilizatorul și parola LAN împreună. Parola salvată nu se poate folosi după schimbarea adresei, protocolului sau utilizatorului.",
+      "insecure_credentials": "Folosește HTTPS cu certificat valid sau permite explicit autentificarea necriptată prin HTTP pe o rețea de încredere.",
+      "invalid_broker": "Verifică adresa, portul și TLS. Pentru Supervisor, lasă adresa goală, portul 1883 și TLS dezactivat.",
+      "broker_credentials": "Verifică utilizatorul și parola MQTT. Reintrodu parola dacă modifici conexiunea.",
+      "broker_unavailable": "Niciun broker disponibil. Pornește Mosquitto sau introdu manual datele brokerului.",
+      "authentication_failed": "Brokerul a respins autentificarea MQTT.",
+      "tls_error": "Verifică certificatul TLS, adresa și portul MQTT.",
+      "subscription_error": "Verifică permisiunile de abonare la subiectele Emblyx.",
+      "disconnected": "Conectare eșuată la broker. Verifică adresa și portul.",
+      "no_mqtt_devices": "Nu s-a găsit niciun interfon Emblyx. Verifică brokerul, trezește interfonul și reîncearcă.",
+      "invalid_profile": "Alege un profil de actualizare din listă.",
+      "invalid_mqtt_serial": "Pentru brokerul integrat introdu cele 12 cifre hexazecimale ale seriei interfonului.",
+      "embedded_address": "Introdu o adresă IPv4 privată din LAN atribuită serverului Home Assistant.",
+      "embedded_port": "Alege un port liber între 1024 și 65535.",
+      "embedded_username": "Folosește 1–32 de litere latine, cifre, puncte, liniuțe sau caractere de subliniere.",
+      "embedded_password": "Introdu o parolă dedicată de 12–64 de caractere ASCII vizibile fără spații.",
+      "embedded_device_ip": "Introdu adresa IPv4 privată a interfonului sau lasă câmpul gol.",
+      "embedded_conflict": "O altă instanță folosește deja această adresă și acest port.",
+      "embedded_confirm": "Bifează pentru a porni brokerul sau anulează pentru a păstra configurarea veche.",
+      "embedded_settings": "Verifică setările brokerului integrat."
+    },
+    "abort": {
+      "already_configured": "Interfonul este deja configurat.",
+      "no_devices": "Nu a fost găsit niciun dispozitiv Emblyx identificabil.",
+      "reauth_successful": "Sesiunea RainMaker a fost reînnoită."
+    }
+  },
+  "options": {
+    "step": {
+      "connection": {
+        "title": "Cum se conectează Emblyx?",
+        "description": "Pentru MQTT fără Mosquitto, alege **Integrat (fără suplimente)** și continuă. Emblyx încearcă întâi MQTT, apoi RainMaker și apoi accesul web local, în funcție de configurare.",
+        "data": {
+          "MQTT connection": "Conexiune MQTT",
+          "Battery and updates": "Baterie și actualizări",
+          "Use RainMaker cloud as a backup": "Folosește și serviciul cloud RainMaker",
+          "Intercom serial number (MQTT)": "Seria interfonului (MQTT)",
+          "Change settings for the current MQTT connection": "Modifică setările conexiunii MQTT actuale",
+          "Change the local web connection": "Modifică accesul la interfața web a interfonului",
+          "Pause cloud checks while MQTT is connected": "Suspendă verificările în cloud când MQTT este conectat"
+        },
+        "data_description": {
+          "MQTT connection": "Alege „Integrat” pentru a conecta interfonul direct la Home Assistant, „Extern” pentru un server separat sau „Oprit” pentru a folosi doar celelalte conexiuni.",
+          "Battery and updates": "În Eco, verificările HTTP se fac la cerere cât timp funcționează MQTT sau cloud. Dacă ambele lipsesc, încep verificările HTTP automate permise. După eșecuri repetate, intervalul crește până la restabilirea conexiunii.",
+          "Use RainMaker cloud as a backup": "RainMaker preia comunicarea când MQTT se deconectează sau nu trimite o citire completă timp de 12 minute. Verificările încep la 15 secunde și pot ajunge la 5 minute între încercări. Dezactivarea păstrează datele de conectare.",
+          "Intercom serial number (MQTT)": "Pentru serverul integrat, introdu cele 12 caractere din seria Emblyx (0–9 și A–F). Lasă necompletat dacă nu folosești MQTT.",
+          "Change settings for the current MQTT connection": "Bifează doar pentru a modifica serverul actual sau datele de conectare. Dacă alegi alt tip de server, setările se deschid automat.",
+          "Change the local web connection": "Configurează accesul local pentru a permite verificările HTTP de rezervă. Lasă nebifat pentru a păstra setările actuale.",
+          "Pause cloud checks while MQTT is connected": "Suspendă verificările periodice RainMaker cât timp MQTT transmite date în timp real. Verificările se reiau automat dacă MQTT nu mai răspunde. Verificarea inițială la pornire se păstrează."
+        }
+      },
+      "local": {
+        "title": "Acces web la interfon",
+        "description": "Aceste setări sunt pentru interfața web a interfonului. Datele de conectare MQTT sunt separate.",
+        "data": {
+          "Intercom IP or hostname": "IP sau nume interfon",
+          "Use HTTPS for the intercom web dashboard": "Folosește HTTPS pentru accesul la interfon",
+          "Dashboard username": "Utilizator interfon",
+          "Dashboard password": "Parolă interfon",
+          "Allow unencrypted or unauthenticated local access": "Permite accesul local fără criptare sau fără autentificare",
+          "Remove saved dashboard login": "Șterge datele de autentificare salvate pentru interfon"
+        },
+        "data_description": {
+          "Intercom IP or hostname": "Introdu adresa locală a interfonului, de exemplu 192.168.1.20. Fără http:// sau cale.",
+          "Use HTTPS for the intercom web dashboard": "Activează doar dacă interfonul acceptă HTTPS cu un certificat de încredere.",
+          "Dashboard username": "Dacă interfonul cere autentificare, introdu numele folosit în interfața web a interfonului.",
+          "Dashboard password": "Dacă este necesar, introdu parola interfeței web a interfonului. Dacă este opțională, lasă parola necompletată pentru a o păstra la aceeași conexiune și același utilizator.",
+          "Allow unencrypted or unauthenticated local access": "Folosește doar într-o rețea de încredere. HTTP poate expune parolele și comenzile.",
+          "Remove saved dashboard login": "Lasă parola necompletată dacă ștergi datele salvate."
+        }
+      },
+      "confirm_insecure": {
+        "title": "Confirmă accesul local",
+        "description": "Conexiunea s-a schimbat. Verifică dacă {host} este interfonul tău. Lasă nebifat pentru a reveni fără a contacta interfonul.",
+        "data": {
+          "Allow unencrypted or unauthenticated local access": "Permite accesul local fără criptare sau fără autentificare"
+        },
+        "data_description": {
+          "Allow unencrypted or unauthenticated local access": "Folosește doar într-o rețea de încredere. HTTP poate expune parolele și comenzile."
+        }
+      },
+      "external": {
+        "title": "Server MQTT extern",
+        "description": "Folosește aceste setări doar pentru un server separat, precum Mosquitto.",
+        "data": {
+          "External MQTT broker address": "Adresa serverului extern",
+          "External MQTT broker port": "Portul serverului extern",
+          "Use an encrypted connection to the external broker": "Criptează conexiunea la serverul extern (TLS)",
+          "External broker username": "Utilizator pe serverul extern",
+          "External broker password": "Parola serverului extern",
+          "Forget this broker and use automatic detection": "Șterge setările serverului extern și caută automat",
+          "Find the intercom on this external broker": "Caută interfonul pe acest server MQTT"
+        },
+        "data_description": {
+          "External MQTT broker address": "Introdu IP-ul sau numele serverului MQTT. Pentru detectare prin Home Assistant Supervisor, lasă necompletate adresa, utilizatorul și parola.",
+          "External MQTT broker port": "Folosește portul configurat pe serverul MQTT. Păstrează 1883 pentru detectare automată.",
+          "Use an encrypted connection to the external broker": "Activează dacă serverul folosește TLS. Lasă dezactivat pentru detectare automată.",
+          "External broker username": "Folosește contul creat pe serverul MQTT extern.",
+          "External broker password": "Introdu parola contului de pe serverul MQTT extern. Dacă este opțională, lasă parola necompletată pentru a o păstra la aceeași conexiune și același utilizator.",
+          "Forget this broker and use automatic detection": "Șterge adresa și contul salvate pentru serverul extern. Lasă parola necompletată dacă alegi această opțiune.",
+          "Find the intercom on this external broker": "Bifează pentru a căuta interfonul Emblyx pe serverul extern la pasul următor."
+        }
+      },
+      "mqtt_device": {
+        "title": "Alege un interfon MQTT",
+        "description": "Aceste interfoane au fost găsite pe serverul extern.",
+        "data": {
+          "Intercom serial number": "Seria interfonului"
+        },
+        "data_description": {
+          "Intercom serial number": "Alege interfonul din listă."
+        }
+      },
+      "embedded": {
+        "title": "Configurează serverul MQTT integrat",
+        "description": "Home Assistant va primi mesaje de la interfon. Introdu mai întâi adresa Home Assistant. După salvare, vei copia datele de conectare în interfon.",
+        "data": {
+          "Home Assistant IP address": "Adresa IP Home Assistant",
+          "MQTT port": "Port MQTT",
+          "MQTT username": "Utilizator MQTT",
+          "MQTT password (12–64 chars)": "Parolă MQTT (12–64 caractere)",
+          "Allowed intercom IP (optional)": "IP interfon permis (opțional)"
+        },
+        "data_description": {
+          "Home Assistant IP address": "Introdu IP-ul local al sistemului pe care rulează Home Assistant, de exemplu 192.168.1.10. Fără http:// sau port. Verifică adresa sugerată.",
+          "MQTT port": "Păstrează 1884 dacă portul este liber. Introdu același port pe interfon.",
+          "MQTT username": "Păstrează emblyx sau alege un nume dedicat interfonului. Contul Home Assistant rămâne separat.",
+          "MQTT password (12–64 chars)": "Creează o parolă separată pentru interfon. Folosește 12–64 de litere fără diacritice, cifre sau simboluri, fără spații. Dacă este opțională, lasă parola necompletată pentru a o păstra la aceeași conexiune și același utilizator.",
+          "Allowed intercom IP (optional)": "Lasă necompletat dacă interfonul nu are IP fix. Dacă introduci IP-ul interfonului, conexiunile de la alte adrese vor fi blocate."
+        }
+      },
+      "confirm_embedded": {
+        "title": "Conectează interfonul la Home Assistant",
+        "description": "Interfon cu seria terminată în **{serial_suffix}**. Salvează întâi aceste setări. Apoi deschide **Web Dashboard → Smart Home** pe interfon.\n\n1. Activează **Enable Home Assistant**.\n2. La **MQTT Address** introdu **{host}**, iar la **MQTT Port** introdu **{port}**.\n3. Introdu utilizatorul **{username}** și parola dedicată MQTT.\n4. Apasă **Connect** pe interfon.",
+        "data": {
+          "Start the built-in broker on this private network": "Pornește serverul MQTT integrat în rețeaua locală"
+        },
+        "data_description": {
+          "Start the built-in broker on this private network": "Folosește doar o rețea de încredere. Conexiunea este necriptată. Nu expune portul la internet."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Verifică adresa LAN și formatul datelor de autentificare.",
+      "invalid_local_auth": "Datele de autentificare locale au fost respinse.",
+      "cannot_connect_local": "Activează dispozitivul și verifică adresa LAN, protocolul și certificatul HTTPS. Valoarea bateriei trebuie să fie validă.",
+      "missing_host": "Introdu adresa LAN sau șterge datele de autentificare locale pentru acces exclusiv prin cloud.",
+      "duplicate_host": "O altă configurare Emblyx folosește deja această adresă.",
+      "incomplete_credentials": "Introdu utilizatorul și parola LAN împreună. Parola salvată nu se poate folosi după schimbarea adresei, protocolului sau utilizatorului.",
+      "insecure_credentials": "Folosește HTTPS cu certificat valid sau permite explicit autentificarea necriptată prin HTTP pe o rețea de încredere.",
+      "clear_with_password": "Alege fie ștergerea datelor salvate, fie introducerea unei parole noi.",
+      "invalid_mqtt_serial": "Pentru brokerul integrat introdu cele 12 cifre hexazecimale ale seriei interfonului.",
+      "mqtt_serial_mismatch": "Seria nu corespunde interfonului asociat.",
+      "invalid_broker": "Verifică adresa, portul și TLS. Pentru Supervisor, lasă adresa goală, portul 1883 și TLS dezactivat.",
+      "broker_credentials": "Verifică utilizatorul și parola MQTT. Reintrodu parola dacă modifici conexiunea.",
+      "broker_unavailable": "Niciun broker disponibil. Pornește Mosquitto sau introdu manual datele brokerului.",
+      "authentication_failed": "Brokerul a respins autentificarea MQTT.",
+      "tls_error": "Verifică certificatul TLS, adresa și portul MQTT.",
+      "subscription_error": "Verifică permisiunile de abonare la subiectele Emblyx.",
+      "disconnected": "Conectare eșuată la broker. Verifică adresa și portul.",
+      "no_mqtt_devices": "Nu s-a găsit niciun interfon Emblyx. Verifică brokerul, trezește interfonul și reîncearcă.",
+      "invalid_profile": "Alege un profil de actualizare din listă.",
+      "no_transport": "Activează cel puțin o conexiune configurată.",
+      "duplicate_mqtt_serial": "O altă instanță folosește deja această serie.",
+      "embedded_address": "Introdu o adresă IPv4 privată din LAN atribuită serverului Home Assistant.",
+      "embedded_port": "Alege un port liber între 1024 și 65535.",
+      "embedded_username": "Folosește 1–32 de litere latine, cifre, puncte, liniuțe sau caractere de subliniere.",
+      "embedded_password": "Introdu o parolă dedicată de 12–64 de caractere ASCII vizibile fără spații.",
+      "embedded_device_ip": "Introdu adresa IPv4 privată a interfonului sau lasă câmpul gol.",
+      "embedded_conflict": "O altă instanță folosește deja această adresă și acest port.",
+      "embedded_confirm": "Bifează pentru a porni brokerul sau anulează pentru a păstra configurarea veche.",
+      "embedded_settings": "Verifică setările brokerului integrat.",
+      "embedded_needs_mqtt": "Activează MQTT nativ pentru a folosi brokerul integrat.",
+      "embedded_scan": "Oprește scanarea brokerului extern când folosești brokerul integrat.",
+      "invalid_mqtt_mode": "Alege o conexiune din listă."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Nivel baterie"
+      },
+      "battery_voltage": {
+        "name": "Tensiune baterie"
+      },
+      "status": {
+        "name": "Stare sistem"
+      },
+      "intercom": {
+        "name": "Configurare interfon"
+      },
+      "unlock_status": {
+        "name": "Configurare deblocare"
+      },
+      "local_ip": {
+        "name": "Adresă IP locală",
+        "state_attributes": {
+          "source": {
+            "name": "Sursa adresei",
+            "state": {
+              "mqtt": "MQTT",
+              "http": "HTTP",
+              "http_cached": "Verificare HTTP locală anterioară"
+            }
+          }
+        }
+      },
+      "local_battery_level": {
+        "name": "Nivel baterie local"
+      },
+      "local_battery_voltage": {
+        "name": "Tensiune baterie locală"
+      },
+      "dashboard": {
+        "name": "Link dashboard"
+      },
+      "firmware": {
+        "name": "Versiune firmware"
+      },
+      "uptime": {
+        "name": "Timp de funcționare"
+      },
+      "chatbot": {
+        "name": "Platformă ChatBot"
+      },
+      "restore_backup": {
+        "name": "Stare restaurare backup"
+      },
+      "reset_options": {
+        "name": "Stare opțiuni resetare"
+      },
+      "local_api_status": {
+        "name": "Starea API-ului local",
+        "state": {
+          "connected": "Conectat",
+          "sleeping": "Economisire energie",
+          "retrying": "Se reîncearcă",
+          "disconnected": "Deconectat",
+          "authentication_failed": "Autentificare eșuată",
+          "error": "Eroare API local",
+          "on_demand": "La cerere",
+          "checking": "Se verifică conexiunea HTTP de rezervă"
+        },
+        "state_attributes": {
+          "http_polling": {
+            "name": "Verificări locale",
+            "state": {
+              "on_demand": "La cerere",
+              "scheduled": "Periodice",
+              "fallback": "Verificări HTTP automate de rezervă",
+              "disabled": "Verificări automate oprite"
+            }
+          },
+          "http_interval_seconds": {
+            "name": "Interval actual între verificările HTTP (secunde)"
+          },
+          "last_success": {
+            "name": "Ultima verificare reușită"
+          },
+          "consecutive_failures": {
+            "name": "Verificări nereușite consecutiv"
+          },
+          "stale": {
+            "name": "Valoare anterioară"
+          },
+          "http_fallback_interval_seconds": {
+            "name": "Interval inițial de rezervă HTTP (secunde)"
+          }
+        }
+      },
+      "preferred_route": {
+        "name": "Conexiune preferată pentru deschidere",
+        "state": {
+          "mqtt": "MQTT",
+          "lan": "API local",
+          "cloud": "RainMaker",
+          "unavailable_route": "Fără conexiune"
+        },
+        "state_attributes": {
+          "pause_cloud_on_mqtt": {
+            "name": "Suspendă verificările în cloud la conectarea MQTT"
+          },
+          "cloud_polling_paused": {
+            "name": "Verificări în cloud suspendate"
+          },
+          "http_fallback_active": {
+            "name": "Verificări HTTP de rezervă active"
+          },
+          "http_fallback_interval_seconds": {
+            "name": "Interval inițial de rezervă HTTP (secunde)"
+          },
+          "http_interval_seconds": {
+            "name": "Interval actual între verificările HTTP (secunde)"
+          },
+          "cloud_interval_seconds": {
+            "name": "Interval actual între verificările RainMaker (secunde)"
+          },
+          "poll_profile": {
+            "name": "Baterie și actualizări",
+            "state": {
+              "eco": "Eco",
+              "balanced": "Echilibrat",
+              "performance": "Performanță"
+            }
+          },
+          "mqtt_status": {
+            "name": "Stare MQTT direct",
+            "state": {
+              "disabled": "Dezactivat",
+              "broker_unavailable": "Broker indisponibil · verifică setările",
+              "disconnected": "Broker deconectat",
+              "invalid_serial": "Serie nevalidă",
+              "subscription_error": "Abonare eșuată",
+              "awaiting_status": "Se așteaptă starea conexiunii interfonului",
+              "offline": "Interfon deconectat",
+              "awaiting_state": "Se așteaptă date de la interfon",
+              "invalid_state": "Date nevalide de la interfon",
+              "awaiting_live": "Se așteaptă un mesaj în timp real",
+              "connected": "Conectat direct",
+              "connecting": "Conectare la broker",
+              "authentication_failed": "Autentificare respinsă de broker",
+              "tls_error": "Eroare TLS",
+              "listening": "Se așteaptă interfonul",
+              "port_in_use": "Port ocupat",
+              "bind_failed": "Ascultare indisponibilă · verifică adresa LAN",
+              "device_ip_rejected": "Adresa interfonului a fost respinsă",
+              "awaiting_subscription": "Se așteaptă abonarea la comenzi",
+              "stale": "Nicio actualizare MQTT completă de 12 minute"
+            }
+          },
+          "active_communication": {
+            "name": "Conexiune activă",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "HTTP local",
+              "none": "Nicio conexiune verificată"
+            }
+          },
+          "connection_health": {
+            "name": "Starea conexiunii",
+            "state": {
+              "healthy": "Funcționează normal",
+              "limited": "Primește date · Comenzi limitate",
+              "fallback": "Conexiune de rezervă activă",
+              "unavailable": "Fără date recente",
+              "checking": "Se verifică legătura"
+            }
+          },
+          "last_complete_update": {
+            "name": "Ultima actualizare completă"
+          },
+          "last_update_minutes_ago": {
+            "name": "Minute de la ultima actualizare completă"
+          },
+          "cloud_backup": {
+            "name": "Rezervă prin cloud",
+            "state": {
+              "active": "În uz",
+              "disabled": "Verificări automate oprite",
+              "checking": "Se verifică legătura",
+              "not_configured": "Neconfigurat",
+              "authentication_failed": "Autentificare eșuată",
+              "retrying": "Indisponibil · Se va reîncerca",
+              "offline": "Interfon deconectat · Se va reîncerca",
+              "paused": "Configurat · Suspendat cât timp funcționează MQTT",
+              "waiting": "Se așteaptă date",
+              "standby": "Pregătit · Verificări programate"
+            }
+          },
+          "http_backup": {
+            "name": "Rezervă HTTP locală",
+            "state": {
+              "active": "În uz",
+              "disabled": "Verificări automate oprite",
+              "checking": "Se verifică legătura",
+              "not_configured": "Neconfigurat",
+              "authentication_failed": "Autentificare eșuată",
+              "retrying": "Indisponibil · Se va reîncerca",
+              "on_demand": "Configurat · La cerere",
+              "scheduled": "Verificări programate"
+            }
+          },
+          "last_fallback_reason": {
+            "name": "Motivul ultimei comutări",
+            "state": {
+              "none": "Nicio comutare de la pornire",
+              "mqtt_stale": "Datele MQTT au expirat",
+              "mqtt_disconnected": "MQTT deconectat",
+              "mqtt_offline": "Interfon deconectat de la MQTT",
+              "mqtt_subscription": "Canalul de comenzi MQTT lipsește",
+              "cloud_timeout": "RainMaker nu a răspuns",
+              "cloud_offline": "RainMaker a raportat interfonul deconectat",
+              "cloud_error": "Cerere RainMaker eșuată",
+              "cloud_auth": "Autentificare RainMaker eșuată",
+              "cloud_expired": "Datele RainMaker au expirat",
+              "mqtt_waiting": "În așteptarea primei conexiuni MQTT complete"
+            }
+          },
+          "last_command": {
+            "name": "Ultima comandă",
+            "state": {
+              "unlock": "Deschide ușa",
+              "light": "Lumină pe scară",
+              "restart": "Repornire",
+              "operation": "Mod de funcționare",
+              "alert": "Nivel de alertare",
+              "active": "Mod activ",
+              "chatbot": "Platformă ChatBot",
+              "config": "Configurare interfon",
+              "open_config": "Configurare deschidere ușă",
+              "backup": "Restaurare copie",
+              "reset": "Opțiuni de resetare",
+              "phone": "Număr de telefon"
+            }
+          },
+          "last_command_result": {
+            "name": "Rezultatul ultimei comenzi",
+            "state": {
+              "none": "Nicio comandă de la pornire",
+              "accepted": "Cerere acceptată · Acțiune neverificată",
+              "published": "Publicată · Acțiune neconfirmată",
+              "unconfirmed": "Rezultat incert · Verifică înainte de a reîncerca",
+              "error": "Comanda a eșuat",
+              "expired": "A expirat înainte de trimitere",
+              "reported_match": "Dispozitivul a raportat setarea cerută",
+              "readback_unconfirmed": "Setare neconfirmată"
+            }
+          },
+          "last_command_route": {
+            "name": "Conexiune pentru ultima comandă",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "HTTP local"
+            }
+          },
+          "last_command_at": {
+            "name": "Ora ultimei comenzi"
+          },
+          "last_unlock_route": {
+            "name": "Ultima cerere de deschidere prin",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "HTTP local"
+            }
+          },
+          "last_unlock_result": {
+            "name": "Rezultatul ultimei cereri de deschidere",
+            "state": {
+              "none": "Nicio comandă de la pornire",
+              "accepted": "Cerere acceptată · Acțiune neverificată",
+              "published": "Publicată · Acțiune neconfirmată",
+              "unconfirmed": "Rezultat incert · Verifică înainte de a reîncerca",
+              "error": "Comanda a eșuat",
+              "expired": "A expirat înainte de trimitere",
+              "reported_match": "Dispozitivul a raportat setarea cerută",
+              "readback_unconfirmed": "Setare neconfirmată"
+            }
+          },
+          "staircase_light_availability": {
+            "name": "Disponibilitatea luminii de pe scară",
+            "state": {
+              "unknown": "Compatibilitate neverificată",
+              "offline": "Indisponibilă conform interfonului",
+              "missing_subscription": "Interfonul nu s-a abonat la comenzile pentru lumină",
+              "available": "Disponibilă prin MQTT",
+              "cloud": "Disponibilă prin RainMaker"
+            }
+          },
+          "local_api_ready": {
+            "name": "Acțiune locală permisă"
+          },
+          "cloud_configured": {
+            "name": "Cloud configurat"
+          }
+        }
+      },
+      "mqtt_status": {
+        "name": "Stare MQTT direct",
+        "state": {
+          "disabled": "Dezactivat",
+          "broker_unavailable": "Broker indisponibil · verifică setările",
+          "disconnected": "Broker deconectat",
+          "invalid_serial": "Serie nevalidă",
+          "subscription_error": "Abonare eșuată",
+          "awaiting_status": "Se așteaptă starea conexiunii interfonului",
+          "offline": "Interfon deconectat",
+          "awaiting_state": "Se așteaptă date de la interfon",
+          "invalid_state": "Date nevalide de la interfon",
+          "awaiting_live": "Se așteaptă un mesaj în timp real",
+          "connected": "Conectat direct",
+          "connecting": "Conectare la broker",
+          "authentication_failed": "Autentificare respinsă de broker",
+          "tls_error": "Eroare TLS",
+          "listening": "Se așteaptă interfonul",
+          "port_in_use": "Port ocupat",
+          "bind_failed": "Ascultare indisponibilă · verifică adresa LAN",
+          "device_ip_rejected": "Adresa interfonului a fost respinsă",
+          "awaiting_subscription": "Se așteaptă abonarea la comenzi",
+          "stale": "Nicio actualizare MQTT completă de 12 minute"
+        },
+        "state_attributes": {
+          "connection_attempts": {
+            "name": "Încercări de conectare"
+          },
+          "authenticated_sessions": {
+            "name": "Sesiuni autentificate"
+          },
+          "rejected_connections": {
+            "name": "Conexiuni respinse"
+          },
+          "rejected_subscriptions": {
+            "name": "Abonări respinse"
+          },
+          "last_connection_at": {
+            "name": "Ultima conectare"
+          },
+          "last_rejection": {
+            "name": "Motivul ultimei respingeri",
+            "state": {
+              "connection_busy": "O altă conectare este în curs",
+              "client_conflict": "Alt interfon este deja conectat",
+              "device_ip_rejected": "IP-ul interfonului nu corespunde adresei permise",
+              "rate_limited": "Prea multe încercări de conectare",
+              "authentication_failed": "Utilizator sau parolă MQTT incorectă",
+              "will_rejected": "Mesaj de deconectare respins",
+              "subscription_rejected": "Abonare respinsă",
+              "publish_rejected": "Subiect MQTT neașteptat",
+              "invalid_connect": "Cerere MQTT de conectare incorectă",
+              "handshake_timeout": "Timpul de conectare a expirat",
+              "handshake_aborted": "Conexiune închisă înainte de autentificare",
+              "keepalive_timeout": "Interfonul nu mai răspunde",
+              "write_timeout": "Timpul de răspuns a expirat",
+              "traffic_limit": "Prea multe mesaje MQTT",
+              "protocol_error": "Pachet MQTT incorect",
+              "internal_error": "Eroare neașteptată a serverului MQTT",
+              "clean_disconnect": "Interfonul s-a deconectat normal",
+              "peer_closed": "Conexiune închisă neașteptat",
+              "session_replaced": "Interfonul s-a reconectat"
+            }
+          },
+          "last_rejection_at": {
+            "name": "Ultima respingere"
+          },
+          "last_disconnect_reason": {
+            "name": "Motivul ultimei deconectări",
+            "state": {
+              "connection_busy": "O altă conectare este în curs",
+              "client_conflict": "Alt interfon este deja conectat",
+              "device_ip_rejected": "IP-ul interfonului nu corespunde adresei permise",
+              "rate_limited": "Prea multe încercări de conectare",
+              "authentication_failed": "Utilizator sau parolă MQTT incorectă",
+              "will_rejected": "Mesaj de deconectare respins",
+              "subscription_rejected": "Abonare respinsă",
+              "publish_rejected": "Subiect MQTT neașteptat",
+              "invalid_connect": "Cerere MQTT de conectare incorectă",
+              "handshake_timeout": "Timpul de conectare a expirat",
+              "handshake_aborted": "Conexiune închisă înainte de autentificare",
+              "keepalive_timeout": "Interfonul nu mai răspunde",
+              "write_timeout": "Timpul de răspuns a expirat",
+              "traffic_limit": "Prea multe mesaje MQTT",
+              "protocol_error": "Pachet MQTT incorect",
+              "internal_error": "Eroare neașteptată a serverului MQTT",
+              "clean_disconnect": "Interfonul s-a deconectat normal",
+              "peer_closed": "Conexiune închisă neașteptat",
+              "session_replaced": "Interfonul s-a reconectat"
+            }
+          },
+          "last_disconnect_at": {
+            "name": "Ultima deconectare"
+          },
+          "silence_timeout_seconds": {
+            "name": "Citirea completă expiră după (secunde)"
+          },
+          "telemetry_stale": {
+            "name": "Date MQTT învechite"
+          },
+          "link_connected": {
+            "name": "Interfon conectat la MQTT"
+          },
+          "last_complete_update": {
+            "name": "Ultima citire MQTT completă"
+          },
+          "telemetry_fresh": {
+            "name": "Date MQTT actuale"
+          },
+          "last_live_message": {
+            "name": "Ultimul mesaj MQTT în timp real"
+          }
+        }
+      },
+      "mqtt_messages": {
+        "name": "Mesaje MQTT primite",
+        "state_attributes": {
+          "counting_since": {
+            "name": "Numărare începută la"
+          }
+        }
+      },
+      "cloud_requests": {
+        "name": "Cereri RainMaker",
+        "state_attributes": {
+          "counting_since": {
+            "name": "Numărare începută la"
+          }
+        }
+      },
+      "http_requests": {
+        "name": "Cereri HTTP locale",
+        "state_attributes": {
+          "counting_since": {
+            "name": "Numărare începută la"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "connectivity": {
+        "name": "Conectivitate cloud",
+        "state_attributes": {
+          "polling_status": {
+            "name": "Verificări în cloud",
+            "state": {
+              "paused": "Suspendate cât timp MQTT transmite date în timp real",
+              "scheduled": "Periodice",
+              "disabled": "Verificări automate oprite",
+              "authentication_failed": "Autentificare eșuată"
+            }
+          },
+          "last_success": {
+            "name": "Ultima verificare reușită în cloud"
+          },
+          "last_known": {
+            "name": "Se afișează ultima stare cunoscută"
+          }
+        }
+      },
+      "ring_status": {
+        "name": "Stare apel"
+      },
+      "local_connectivity": {
+        "name": "Conectivitate locală"
+      },
+      "door_signal": {
+        "name": "Semnal ușă"
+      },
+      "mqtt_connectivity": {
+        "name": "Conectivitate MQTT",
+        "state_attributes": {
+          "command_ready": {
+            "name": "MQTT pregătit pentru comenzi"
+          },
+          "telemetry_fresh": {
+            "name": "Date MQTT actuale"
+          },
+          "status": {
+            "name": "Stare MQTT direct",
+            "state": {
+              "disabled": "Dezactivat",
+              "broker_unavailable": "Broker indisponibil · verifică setările",
+              "disconnected": "Broker deconectat",
+              "invalid_serial": "Serie nevalidă",
+              "subscription_error": "Abonare eșuată",
+              "awaiting_status": "Se așteaptă starea conexiunii interfonului",
+              "offline": "Interfon deconectat",
+              "awaiting_state": "Se așteaptă date de la interfon",
+              "invalid_state": "Date nevalide de la interfon",
+              "awaiting_live": "Se așteaptă un mesaj în timp real",
+              "connected": "Conectat direct",
+              "connecting": "Conectare la broker",
+              "authentication_failed": "Autentificare respinsă de broker",
+              "tls_error": "Eroare TLS",
+              "listening": "Se așteaptă interfonul",
+              "port_in_use": "Port ocupat",
+              "bind_failed": "Ascultare indisponibilă · verifică adresa LAN",
+              "device_ip_rejected": "Adresa interfonului a fost respinsă",
+              "awaiting_subscription": "Se așteaptă abonarea la comenzi",
+              "stale": "Nicio actualizare MQTT completă de 12 minute"
+            }
+          }
+        }
+      },
+      "battery_charging": {
+        "name": "Încărcare baterie"
+      },
+      "embedded_broker": {
+        "name": "Broker MQTT integrat"
+      }
+    },
+    "event": {
+      "ring_event": {
+        "name": "Apel interfon",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Apel"
+            }
+          }
+        }
+      },
+      "door_event": {
+        "name": "Eveniment deschidere ușă",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "open": "Deschidere raportată"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "unlock": {
+        "name": "Deschide ușa",
+        "state_attributes": {
+          "poll_profile": {
+            "name": "Baterie și actualizări",
+            "state": {
+              "eco": "Eco",
+              "balanced": "Echilibrat",
+              "performance": "Performanță"
+            }
+          },
+          "cloud_polling_paused": {
+            "name": "Verificări în cloud suspendate"
+          },
+          "pause_cloud_on_mqtt": {
+            "name": "Suspendă verificările în cloud la conectarea MQTT"
+          },
+          "http_interval_seconds": {
+            "name": "Interval actual între verificările HTTP (secunde)"
+          },
+          "cloud_interval_seconds": {
+            "name": "Interval actual între verificările RainMaker (secunde)"
+          },
+          "http_fallback_interval_seconds": {
+            "name": "Interval inițial de rezervă HTTP (secunde)"
+          },
+          "http_fallback_active": {
+            "name": "Verificări HTTP de rezervă active"
+          },
+          "mqtt_ready": {
+            "name": "MQTT pregătit pentru comenzi"
+          },
+          "preferred_route": {
+            "name": "Conexiune preferată pentru deschidere",
+            "state": {
+              "mqtt": "MQTT",
+              "cloud": "RainMaker",
+              "lan": "HTTP local",
+              "unavailable_route": "Fără conexiune"
+            }
+          }
+        }
+      },
+      "light": {
+        "name": "Lumină scară"
+      },
+      "restart": {
+        "name": "Repornire Emblyx"
+      },
+      "local_probe": {
+        "name": "Verifică API local"
+      }
+    },
+    "select": {
+      "operation": {
+        "name": "Mod operare"
+      },
+      "alert": {
+        "name": "Nivel alerte"
+      },
+      "mqtt_active": {
+        "name": "Mod activ"
+      },
+      "mqtt_chatbot": {
+        "name": "Platformă ChatBot"
+      },
+      "mqtt_config": {
+        "name": "Configurare interfon"
+      },
+      "mqtt_open_config": {
+        "name": "Comandă de deschidere"
+      },
+      "mqtt_backup": {
+        "name": "Restaurează copia de siguranță"
+      },
+      "mqtt_reset": {
+        "name": "Opțiuni de resetare"
+      }
+    },
+    "text": {
+      "mqtt_phone": {
+        "name": "Setează numărul de telefon"
+      }
+    }
+  },
+  "selector": {
+    "mqtt_mode": {
+      "options": {
+        "built-in": "Integrat (fără suplimente)",
+        "external": "Extern (Mosquitto)",
+        "off": "Oprit"
+      }
+    },
+    "poll_profile": {
+      "options": {
+        "eco": "Eco · HTTP la cerere · rezervă de la 5 min",
+        "balanced": "Echilibrat · HTTP la 30 min · rezervă de la 2 min",
+        "performance": "Performanță · HTTP la 2 min · rezervă de la 1 min"
+      }
+    }
+  }
+}
