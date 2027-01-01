@@ -7,6 +7,9 @@
     "http",
     "network"
   ],
+  "categories": [
+    "security_safety.doorbells_intercoms"
+  ],
   "codeowners": [
     "@Kosztyk"
   ],
