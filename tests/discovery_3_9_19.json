@@ -1,0 +1,228 @@
+{
+  "open": {
+    "platform": "button",
+    "name": "Unlock Door",
+    "command_topic": "emblyx/02A0B1C2D3E4/open/set",
+    "payload_press": "PRESS"
+  },
+  "light": {
+    "platform": "button",
+    "name": "Staircase Light",
+    "command_topic": "emblyx/02A0B1C2D3E4/light/set",
+    "payload_press": "PRESS",
+    "availability_mode": "all",
+    "availability": [
+      {
+        "topic": "emblyx/02A0B1C2D3E4/status"
+      },
+      {
+        "topic": "emblyx/02A0B1C2D3E4/state",
+        "value_template": "{{ value_json.display.light }}"
+      }
+    ]
+  },
+  "restart": {
+    "platform": "button",
+    "name": "Restart",
+    "entity_category": "config",
+    "device_class": "restart",
+    "command_topic": "emblyx/02A0B1C2D3E4/restart/set",
+    "payload_press": "PRESS"
+  },
+  "mode": {
+    "platform": "select",
+    "name": "Operation Mode",
+    "command_topic": "emblyx/02A0B1C2D3E4/mode/set",
+    "value_template": "{{ value_json.mode }}",
+    "availability_mode": "all",
+    "options": [
+      "Manual Unlock",
+      "Auto Unlock",
+      "Disabled"
+    ],
+    "availability": [
+      {
+        "topic": "emblyx/02A0B1C2D3E4/status"
+      },
+      {
+        "topic": "emblyx/02A0B1C2D3E4/state",
+        "value_template": "{{ value_json.display.mode }}"
+      }
+    ]
+  },
+  "config": {
+    "platform": "select",
+    "name": "Intercom Configuration",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/config/set",
+    "value_template": "{{ value_json.config }}",
+    "options": [
+      "✅ Configured",
+      "➜ Clear Data"
+    ]
+  },
+  "system_status": {
+    "platform": "sensor",
+    "name": "System Status",
+    "value_template": "{{ value_json.system_status }}"
+  },
+  "open_config": {
+    "platform": "select",
+    "name": "Door Unlock Command",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/open_config/set",
+    "value_template": "{{ value_json.open_config }}",
+    "options": [
+      "✅ Configured",
+      "➜ Clear Data"
+    ]
+  },
+  "dashboard": {
+    "platform": "sensor",
+    "name": "Dashboard Link",
+    "entity_category": "diagnostic",
+    "value_template": "{{ value_json.dashboard }}"
+  },
+  "charging": {
+    "platform": "binary_sensor",
+    "name": "Battery Charging",
+    "device_class": "battery_charging",
+    "value_template": "{{ value_json.charging }}"
+  },
+  "chatbot": {
+    "platform": "select",
+    "name": "ChatBot Platform",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/chatbot/set",
+    "value_template": "{{ value_json.chatbot }}",
+    "options": [
+      "Disabled",
+      "WhatsApp",
+      "Telegram",
+      "SMS"
+    ]
+  },
+  "battery": {
+    "platform": "sensor",
+    "name": "Battery Percent",
+    "device_class": "battery",
+    "unit_of_measurement": "%",
+    "state_class": "measurement",
+    "value_template": "{{ value_json.battery }}"
+  },
+  "ring_sensor": {
+    "platform": "binary_sensor",
+    "name": "Ring Sensor",
+    "value_template": "{{ value_json.ring_sensor }}"
+  },
+  "alert": {
+    "platform": "select",
+    "name": "Alert Level",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/alert/set",
+    "value_template": "{{ value_json.alert }}",
+    "options": [
+      "Disabled",
+      "Emblyx Only",
+      "Phone Only",
+      "Emblyx + Phone"
+    ]
+  },
+  "voltage": {
+    "platform": "sensor",
+    "name": "Battery Voltage",
+    "device_class": "voltage",
+    "unit_of_measurement": "V",
+    "state_class": "measurement",
+    "suggested_display_precision": 2,
+    "value_template": "{{ value_json.voltage }}"
+  },
+  "door_sensor": {
+    "platform": "binary_sensor",
+    "name": "Door Sensor",
+    "device_class": "door",
+    "value_template": "{{ value_json.door_sensor }}"
+  },
+  "active": {
+    "platform": "select",
+    "name": "Active Mode",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/active/set",
+    "value_template": "{{ value_json.active }}",
+    "options": [
+      "More Active",
+      "Balanced",
+      "More Battery"
+    ]
+  },
+  "phone": {
+    "platform": "text",
+    "name": "Phone Number +XX XXX",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/phone/set",
+    "value_template": "{{ value_json.phone }}",
+    "availability_mode": "all",
+    "availability": [
+      {
+        "topic": "emblyx/02A0B1C2D3E4/status"
+      },
+      {
+        "topic": "emblyx/02A0B1C2D3E4/state",
+        "value_template": "{{ value_json.display.phone }}"
+      }
+    ]
+  },
+  "uptime": {
+    "platform": "sensor",
+    "name": "System Uptime",
+    "entity_category": "diagnostic",
+    "device_class": "timestamp",
+    "value_template": "{{ value_json.uptime }}"
+  },
+  "backup": {
+    "platform": "select",
+    "name": "Restore Backup",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/backup/set",
+    "value_template": "{{ value_json.backup }}",
+    "options": [
+      "Select Backup",
+      "test-backup",
+      "autosave"
+    ]
+  },
+  "reset": {
+    "platform": "select",
+    "name": "Reset Options",
+    "entity_category": "config",
+    "command_topic": "emblyx/02A0B1C2D3E4/reset/set",
+    "value_template": "{{ value_json.reset }}",
+    "options": [
+      "Select Data",
+      "➜ Main Settings",
+      "➜ Calibration Data",
+      "➜ WiFi Settings",
+      "➜ Apple HomeKit",
+      "➜ Home Assistant",
+      "➜ Usage History",
+      "➜ Factory Reset"
+    ]
+  },
+  "ring_event": {
+    "platform": "event",
+    "name": "Ring Event",
+    "device_class": "doorbell",
+    "event_types": [
+      "ring"
+    ],
+    "state_topic": "emblyx/02A0B1C2D3E4/event/ring"
+  },
+  "door_event": {
+    "platform": "event",
+    "name": "Door Event",
+    "event_types": [
+      "open"
+    ],
+    "state_topic": "emblyx/02A0B1C2D3E4/event/door"
+  }
+}
